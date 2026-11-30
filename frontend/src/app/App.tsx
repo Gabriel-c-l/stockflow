@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AppShell } from '../components/layout/AppShell';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
-import { PlaceholderPage } from '../features/dashboard/PlaceholderPage';
 import { CategoriesPage } from '../features/categories/CategoriesPage';
 import { ProductsPage } from '../features/products/ProductsPage';
 import { StockMovementsPage } from '../features/stock-movements/StockMovementsPage';
@@ -9,10 +8,12 @@ import { SuppliersPage } from '../features/suppliers/SuppliersPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { UsersPage } from '../features/users/UsersPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+import { ReportsPage } from '../features/reports/ReportsPage';
 import { stockflowApi } from '../lib/stockflow-api';
 import type { User } from '../lib/types';
 import { updatePreferences } from '../lib/preferences';
 import { TranslateTree } from '../lib/i18n';
+import { canAccessReports, canManageCatalog, canManageUsers } from '../lib/permissions';
 
 function readPath() {
   return window.location.pathname || '/';
@@ -65,16 +66,16 @@ export function App() {
   if (!user || path === '/login') return <LoginPage onLogin={handleLogin} />;
 
   let page = <DashboardPage />;
-  if (path === '/categories') page = <CategoriesPage canManage={user.role !== 'OPERATOR'} />;
-  else if (path === '/inventory') page = <ProductsPage canManage={user.role !== 'OPERATOR'} />;
+  if (path === '/categories') page = <CategoriesPage canManage={canManageCatalog(user.role)} />;
+  else if (path === '/inventory') page = <ProductsPage canManage={canManageCatalog(user.role)} />;
   else if (path === '/stock-movements') page = <StockMovementsPage />;
-  else if (path === '/suppliers') page = <SuppliersPage canManage={user.role !== 'OPERATOR'} />;
+  else if (path === '/suppliers') page = <SuppliersPage canManage={canManageCatalog(user.role)} />;
   else if (path === '/users') {
-    if (user.role === 'ADMIN') page = <UsersPage currentUser={user} />;
+    if (canManageUsers(user.role)) page = <UsersPage currentUser={user} />;
     else navigate('/', true);
   }
   else if (path === '/reports') {
-    if (user.role !== 'OPERATOR') page = <PlaceholderPage title="Reports" description="Inventory reporting will be connected when the backend module is available." />;
+    if (canAccessReports(user.role)) page = <ReportsPage />;
     else navigate('/', true);
   }
   else if (path === '/settings') page = <SettingsPage user={user} />;

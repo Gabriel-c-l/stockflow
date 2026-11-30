@@ -8,6 +8,7 @@ import { categoryRouter } from "./routes/category.routes";
 import { dashboardRouter } from "./routes/dashboard.routes";
 import { supplierRouter } from "./routes/supplier.routes";
 import { userRouter } from "./routes/user.routes";
+import { reportRouter } from "./routes/report.routes";
 import { createCsrfProtection } from "./middlewares/csrf";
 import { authenticate } from "./middlewares/authenticate";
 
@@ -51,6 +52,7 @@ export const createApp = (
   app.use("/products", authenticationMiddleware, productRouter);
   app.use("/stock-movements", authenticationMiddleware, stockMovementRouter);
   app.use("/users", authenticationMiddleware, userRouter);
+  app.use("/reports", authenticationMiddleware, reportRouter);
 
   app.get("/health", (_request, response) => {
     response.status(200).json({

@@ -142,3 +142,64 @@ export interface DashboardSummary {
 
 export interface CreateUserInput { name: string; email: string; password: string; role: UserRole; }
 export interface UpdateUserInput { name?: string; email?: string; role?: UserRole; isActive?: boolean; }
+
+
+export type ReportType = 'INVENTORY_OVERVIEW' | 'MOVEMENT_HISTORY' | 'LOW_STOCK';
+
+export interface ReportMovementSnapshot {
+  id: string;
+  type: StockMovementType;
+  quantity: number;
+  createdAt: string;
+  product: Pick<Product, 'id' | 'sku' | 'name' | 'unit'>;
+  supplier: string | null;
+  recipient: string | null;
+  performedBy: string | null;
+  unitCost: string | null;
+}
+
+export interface ReportProductSnapshot {
+  id: string;
+  sku: string;
+  name: string;
+  category?: string | null;
+  price?: string;
+  quantity: number;
+  minStock: number;
+  unit: string;
+  status?: 'OUT_OF_STOCK' | 'LOW_STOCK' | 'NORMAL';
+}
+
+export interface ReportDetails {
+  summary: Record<string, number | boolean>;
+  filters?: {
+    dateFrom: string;
+    dateTo: string;
+    timeZone?: string;
+    productId: string | null;
+    movementType: StockMovementType | null;
+  };
+  products?: ReportProductSnapshot[];
+  outOfStockProducts?: Array<Pick<ReportProductSnapshot, 'id' | 'sku' | 'name' | 'minStock' | 'unit'>>;
+  movements?: ReportMovementSnapshot[];
+}
+
+export interface ReportListItem {
+  id: string;
+  type: ReportType;
+  generatedAt: string;
+  generatedBy: { id: string; name: string } | null;
+  _count: { movements: number };
+}
+
+export interface ReportDetail extends ReportListItem {
+  details: ReportDetails;
+}
+
+export interface CreateReportInput {
+  type: ReportType;
+  dateFrom?: string;
+  dateTo?: string;
+  productId?: string;
+  movementType?: StockMovementType;
+}

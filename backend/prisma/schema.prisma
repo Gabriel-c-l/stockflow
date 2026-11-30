@@ -23,6 +23,12 @@ enum UserRole {
   OPERATOR
 }
 
+enum ReportType {
+  INVENTORY_OVERVIEW
+  MOVEMENT_HISTORY
+  LOW_STOCK
+}
+
 model User {
   id           String          @id @default(uuid()) @db.Uuid
   name         String
@@ -35,6 +41,7 @@ model User {
   updatedAt    DateTime        @updatedAt
   movements    StockMovement[]
   sessions     Session[]
+  reports      Report[]
 }
 
 model Session {
@@ -92,6 +99,7 @@ model StockMovement {
   supplierId    String?           @db.Uuid
   unitCost      Decimal?          @db.Decimal(12, 2)
   supplier      Supplier?         @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  reportLinks   ReportStockMovement[]
   recipient     String?
   notes         String?
   createdAt     DateTime          @default(now())
@@ -117,4 +125,28 @@ model Supplier {
 
   @@index([name])
   @@index([isActive, name])
+}
+
+
+model Report {
+  id            String                @id @default(uuid()) @db.Uuid
+  type          ReportType
+  generatedAt   DateTime              @default(now())
+  details       Json
+  generatedById String?               @db.Uuid
+  generatedBy   User?                 @relation(fields: [generatedById], references: [id], onDelete: SetNull)
+  movements     ReportStockMovement[]
+
+  @@index([type, generatedAt])
+  @@index([generatedById])
+}
+
+model ReportStockMovement {
+  reportId   String        @db.Uuid
+  movementId String        @db.Uuid
+  report     Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  movement   StockMovement @relation(fields: [movementId], references: [id], onDelete: Restrict)
+
+  @@id([reportId, movementId])
+  @@index([movementId])
 }

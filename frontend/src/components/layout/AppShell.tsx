@@ -4,6 +4,7 @@ import type { User } from '../../lib/types';
 import { cn } from '../../lib/cn';
 import { updatePreferences, usePreferences } from '../../lib/preferences';
 import { translate, useI18n, UserText } from '../../lib/i18n';
+import { canAccessReports, canManageUsers } from '../../lib/permissions';
 
 const navigation = [
   { label: 'Dashboard', to: '/', icon: 'dashboard' as IconName },
@@ -29,8 +30,8 @@ export function AppShell({ children, user, currentPath, onNavigate, onLogout }: 
   const { language } = useI18n();
   const [profileOpen, setProfileOpen] = useState(false);
   const allowedNavigation = navigation.filter((item) => {
-    if (item.to === '/users') return user.role === 'ADMIN';
-    if (item.to === '/reports') return user.role !== 'OPERATOR';
+    if (item.to === '/users') return canManageUsers(user.role);
+    if (item.to === '/reports') return canAccessReports(user.role);
     return true;
   });
   const currentLabel = allowedNavigation.find((item) => item.to === currentPath)?.label ?? (currentPath === '/settings' ? 'Settings' : 'Overview');

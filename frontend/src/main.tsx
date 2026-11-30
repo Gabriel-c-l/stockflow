@@ -10,6 +10,7 @@ import './styles/accessibility-theme.css';
 import './styles/visual-consistency.css';
 import './styles/auth-theme.css';
 import './styles/sidebar-collapse.css';
+import './styles/reports.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

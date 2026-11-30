@@ -16,7 +16,7 @@ const fieldLabels: Record<string, string> = {
   name: 'Nome', sku: 'SKU', description: 'Descrição', price: 'Preço', minStock: 'Estoque mínimo',
   categoryId: 'Categoria', unit: 'Unidade', location: 'Localização', taxId: 'CPF/CNPJ',
   email: 'E-mail', phone: 'Telefone', address: 'Endereço', notes: 'Observações',
-  productId: 'Produto', type: 'Tipo de movimentação', quantity: 'Quantidade', supplierId: 'Fornecedor',
+  productId: 'Produto', type: 'Tipo de movimentação', quantity: 'Quantidade', supplierId: 'Fornecedor', dateFrom: 'Data inicial', dateTo: 'Data final', movementType: 'Tipo de movimentação',
   recipient: 'Destinatário', unitCost: 'Custo unitário', status: 'Status', page: 'Página', pageSize: 'Itens por página',
 };
 

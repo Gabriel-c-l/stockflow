@@ -1,3 +1,4 @@
+import { parseDateValue } from './date-value';
 import { useSyncExternalStore } from 'react';
 
 export type Language = 'pt-BR' | 'en';
@@ -72,7 +73,7 @@ export function usePreferences() {
 
 export function formatDate(value: string | Date, options: Intl.DateTimeFormatOptions = {}) {
   const locale = current.language === 'en' ? 'en-US' : 'pt-BR';
-  const date = value instanceof Date ? value : new Date(value);
+  const date = parseDateValue(value);
   if (Number.isNaN(date.getTime())) return String(value);
   const format: Intl.DateTimeFormatOptions = { ...options, day: '2-digit', month: '2-digit', year: 'numeric' };
   // Numeric ordering is explicit so the chosen preference wins independently of browser locale.
@@ -84,7 +85,7 @@ export function formatDate(value: string | Date, options: Intl.DateTimeFormatOpt
 }
 
 export function formatDateTime(value: string | Date) {
-  const date = value instanceof Date ? value : new Date(value);
+  const date = parseDateValue(value);
   if (Number.isNaN(date.getTime())) return String(value);
   const datePart = formatDate(date);
   const timePart = new Intl.DateTimeFormat(current.language === 'en' ? 'en-US' : 'pt-BR', {
@@ -93,6 +94,6 @@ export function formatDateTime(value: string | Date) {
   return `${datePart}, ${timePart}`;
 }
 export function formatWeekday(value: string | Date) {
-  const date = value instanceof Date ? value : new Date(value);
+  const date = parseDateValue(value);
   return new Intl.DateTimeFormat(current.language === 'en' ? 'en-US' : 'pt-BR', { weekday: 'short' }).format(date).replace('.', '');
 }

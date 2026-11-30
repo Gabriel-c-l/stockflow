@@ -1,5 +1,5 @@
 import { apiRequest } from './api';
-import type { Category, CreateCategoryInput, CreateProductInput, CreateStockMovementInput, Product, ProductListQuery, ProductListResponse, StockMovement, UpdateCategoryInput, UpdateProductInput, User, DashboardSummary, Supplier, CreateSupplierInput, UpdateSupplierInput, CreateUserInput, UpdateUserInput } from './types';
+import type { Category, CreateCategoryInput, CreateProductInput, CreateStockMovementInput, Product, ProductListQuery, ProductListResponse, StockMovement, UpdateCategoryInput, UpdateProductInput, User, DashboardSummary, Supplier, CreateSupplierInput, UpdateSupplierInput, CreateUserInput, UpdateUserInput, ReportListItem, ReportDetail, CreateReportInput } from './types';
 
 export const stockflowApi = {
   listUsers: async () => (await apiRequest<{ users: User[] }>('/users')).users,
@@ -35,4 +35,7 @@ export const stockflowApi = {
   listStockMovements: () => apiRequest<StockMovement[]>('/stock-movements'),
   createStockMovement: (input: CreateStockMovementInput) => apiRequest<StockMovement>('/stock-movements', { method: 'POST', body: JSON.stringify(input) }),
   listProductMovements: (productId: string) => apiRequest<StockMovement[]>(`/products/${productId}/movements`),
+  listReports: async () => (await apiRequest<{ reports: ReportListItem[] }>('/reports')).reports,
+  getReport: async (id: string) => (await apiRequest<{ report: ReportDetail }>(`/reports/${id}`)).report,
+  generateReport: async (input: CreateReportInput) => (await apiRequest<{ report: ReportListItem }>('/reports', { method: 'POST', body: JSON.stringify(input) })).report,
 };
