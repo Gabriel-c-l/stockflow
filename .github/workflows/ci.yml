@@ -33,6 +33,7 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/stockflow_ci
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/stockflow_ci
 
     steps:
       - name: Checkout repository
