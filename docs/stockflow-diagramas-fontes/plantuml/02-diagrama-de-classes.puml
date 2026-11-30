@@ -1,0 +1,152 @@
+@startuml
+' Diagrama de classes do domínio persistido. Métodos de infraestrutura omitidos.
+title StockFlow — Diagrama de Classes
+left to right direction
+hide methods
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F8FAFD
+  BorderColor #385779
+  FontColor #172B45
+}
+skinparam ArrowColor #526B88
+skinparam DefaultFontName Arial
+
+package "Identidade e acesso" {
+  enum UserRole {
+    ADMIN
+    MANAGER
+    OPERATOR
+  }
+
+  class User {
+    +id: UUID <<PK>>
+    +name: String
+    +email: String <<UNIQUE>>
+    +passwordHash: String
+    +role: UserRole = OPERATOR
+    +language: String(5) = en
+    +isActive: Boolean = true
+    +createdAt: DateTime
+    +updatedAt: DateTime
+  }
+
+  class Session {
+    +id: UUID <<PK>>
+    +userId: UUID <<FK>>
+    +tokenHash: String <<UNIQUE>>
+    +expiresAt: DateTime
+    +revokedAt: DateTime?
+    +createdAt: DateTime
+  }
+}
+
+package "Cadastros e estoque" {
+  class Category {
+    +id: UUID <<PK>>
+    +name: String <<UNIQUE>>
+    +description: String?
+    +isActive: Boolean = true
+    +createdAt: DateTime
+    +updatedAt: DateTime
+  }
+
+  class Product {
+    +id: UUID <<PK>>
+    +sku: String <<UNIQUE>>
+    +name: String
+    +description: String?
+    +price: Decimal(12,2) = 0
+    +quantity: Int = 0
+    +minStock: Int = 0
+    +isActive: Boolean = true
+    +createdAt: DateTime
+    +updatedAt: DateTime
+    +categoryId: UUID? <<FK>>
+    +unit: String = UN
+    +location: String?
+  }
+
+  class Supplier {
+    +id: UUID <<PK>>
+    +name: String
+    +taxId: String? <<UNIQUE>>
+    +email: String?
+    +phone: String?
+    +address: String?
+    +notes: String?
+    +isActive: Boolean = true
+    +createdAt: DateTime
+    +updatedAt: DateTime
+  }
+
+  enum StockMovementType {
+    ENTRY
+    EXIT
+  }
+
+  class StockMovement {
+    +id: UUID <<PK>>
+    +productId: UUID <<FK>>
+    +performedById: UUID? <<FK>>
+    +type: StockMovementType
+    +quantity: Int
+    +supplierId: UUID? <<FK>>
+    +unitCost: Decimal(12,2)?
+    +recipient: String?
+    +notes: String?
+    +createdAt: DateTime
+  }
+}
+
+package "Relatórios" {
+  enum ReportType {
+    INVENTORY_OVERVIEW
+    MOVEMENT_HISTORY
+    LOW_STOCK
+  }
+
+  class Report {
+    +id: UUID <<PK>>
+    +type: ReportType
+    +generatedAt: DateTime
+    +details: JSON
+    +generatedById: UUID? <<FK>>
+  }
+
+  class ReportStockMovement {
+    +reportId: UUID <<PK, FK>>
+    +movementId: UUID <<PK, FK>>
+  }
+}
+
+User "1" -- "0..*" Session : sessions
+Category "0..1" -- "0..*" Product : classifies
+Product "1" -- "0..*" StockMovement : movements
+User "0..1" -- "0..*" StockMovement : performedBy
+Supplier "0..1" -- "0..*" StockMovement : supplier
+User "0..1" -- "0..*" Report : generatedBy
+Report "1" -- "0..*" ReportStockMovement : links
+StockMovement "1" -- "0..*" ReportStockMovement : includedIn
+
+note bottom of StockMovement
+  ENTRY aumenta Product.quantity.
+  EXIT diminui Product.quantity.
+  A atualização do saldo e a criação
+  do histórico ocorrem na mesma transação.
+end note
+
+note bottom of Report
+  details é um snapshot JSON/JSONB do relatório.
+  O CSV é exportado pelo frontend a partir
+  do snapshot retornado pela API.
+end note
+
+note bottom of ReportStockMovement
+  Classe associativa com chave primária composta.
+  Armazena os movimentos vinculados a relatórios
+  MOVEMENT_HISTORY; não é usada pelos outros tipos.
+end note
+@enduml

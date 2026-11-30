@@ -1,0 +1,106 @@
+@startuml
+' Atores e permissões conferidos nas rotas Express.
+title StockFlow — Diagrama de Casos de Uso
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F8FAFD
+  BorderColor #385779
+  FontColor #172B45
+}
+skinparam ArrowColor #526B88
+skinparam DefaultFontName Arial
+
+actor "Usuário autenticado" as User
+actor "Administrador" as Admin
+actor "Gestor" as Manager
+actor "Operador" as Operator
+
+Admin --|> User
+Manager --|> User
+Operator --|> User
+
+rectangle "StockFlow" {
+  package "Acesso e consulta" {
+    usecase "Autenticar-se" as UCLogin
+    usecase "Encerrar sessão" as UCLogout
+    usecase "Alterar preferência de idioma" as UCLanguage
+    usecase "Visualizar dashboard" as UCDashboard
+    usecase "Consultar produtos e inventário" as UCProducts
+    usecase "Consultar categorias" as UCCategories
+    usecase "Consultar fornecedores" as UCSuppliers
+    usecase "Consultar movimentações e histórico" as UCHistory
+  }
+
+  package "Operações de estoque e cadastros" {
+    usecase "Registrar entrada de estoque" as UCEntry
+    usecase "Registrar saída de estoque" as UCExit
+    usecase "Manter produtos" as UCManageProducts
+    usecase "Manter categorias" as UCManageCategories
+    usecase "Manter fornecedores" as UCManageSuppliers
+    usecase "Administrar usuários" as UCUsers
+  }
+
+  package "Relatórios" {
+    usecase "Gerar relatório de inventário" as UCInventoryReport
+    usecase "Gerar relatório de movimentações" as UCMovementReport
+    usecase "Gerar relatório de estoque baixo" as UCLowStockReport
+    usecase "Consultar histórico de relatórios" as UCReportHistory
+    usecase "Exportar relatório CSV" as UCExport
+  }
+}
+
+' Acesso comum a qualquer perfil autenticado.
+User --> UCLogin
+User --> UCLogout
+User --> UCLanguage
+User --> UCDashboard
+User --> UCProducts
+User --> UCCategories
+User --> UCSuppliers
+User --> UCHistory
+User --> UCEntry
+User --> UCExit
+
+' Manutenção de cadastros: ADMIN e MANAGER.
+Admin --> UCManageProducts
+Admin --> UCManageCategories
+Admin --> UCManageSuppliers
+Manager --> UCManageProducts
+Manager --> UCManageCategories
+Manager --> UCManageSuppliers
+
+' Administração de usuários: somente ADMIN (rota protegida por authorize(ADMIN)).
+Admin --> UCUsers
+
+' Relatórios: rota /reports protegida por authorize(ADMIN, MANAGER).
+Admin --> UCInventoryReport
+Admin --> UCMovementReport
+Admin --> UCLowStockReport
+Admin --> UCReportHistory
+Manager --> UCInventoryReport
+Manager --> UCMovementReport
+Manager --> UCLowStockReport
+Manager --> UCReportHistory
+
+UCInventoryReport .> UCExport : <<extend>>
+UCMovementReport .> UCExport : <<extend>>
+UCLowStockReport .> UCExport : <<extend>>
+
+note right of UCInventoryReport
+  Tipos persistidos:
+  INVENTORY_OVERVIEW,
+  MOVEMENT_HISTORY e LOW_STOCK.
+
+  OPERATOR não recebe a opção no menu
+  e não é autorizado pela API.
+end note
+
+note bottom of UCExit
+  Regra: a saída não pode exceder o saldo.
+  Saídas concorrentes são protegidas por
+  atualização condicional dentro da transação.
+end note
+@enduml

@@ -1,7 +1,7 @@
 import http from "k6/http";
 import { check } from "k6";
 import { options, getBaseUrl } from "../config/performance.config.js";
-import { preparePerformanceRun } from "./performance-lib.js";
+import { authHeaders, preparePerformanceRun } from "./performance-lib.js";
 
 export { options };
 
@@ -28,7 +28,10 @@ export default function (data) {
       name: `Performance product ${__VU}-${__ITER}`,
       minStock: 0,
     }),
-    { headers: { "Content-Type": "application/json" } },
+    {
+      headers: authHeaders(data, getBaseUrl()),
+      tags: { name: "POST /products", phase: "measure" },
+    },
   );
 
   check(response, {

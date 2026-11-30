@@ -1,0 +1,760 @@
+{
+    "root_group": {
+        "checks": {
+            "GET /products returns 200": {
+                "passes": 104774,
+                "fails": 0,
+                "name": "GET /products returns 200",
+                "path": "::GET /products returns 200",
+                "id": "7bf830ac9352927688775efac8071d23"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {
+            "setup": {
+                "checks": {
+                    "performance user login returns 200": {
+                        "id": "34d91af29ceef93168739aa262b9f567",
+                        "passes": 1,
+                        "fails": 0,
+                        "name": "performance user login returns 200",
+                        "path": "::setup::performance user login returns 200"
+                    }
+                },
+                "name": "setup",
+                "path": "::setup",
+                "id": "5c0f8025f7e0b6654089e5b00e950f1a",
+                "groups": {}
+            }
+        }
+    },
+    "metrics": {
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "med": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0
+        },
+        "data_received": {
+            "count": 856852882,
+            "rate": 2192058.17846766
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 104805,
+            "value": 0
+        },
+        "vus": {
+            "value": 5,
+            "min": 0,
+            "max": 50
+        },
+        "http_req_connecting": {
+            "avg": 0.0005177453365774533,
+            "med": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 7.8977
+        },
+        "http_req_sending": {
+            "med": 0,
+            "p(50)": 0,
+            "p(95)": 0,
+            "p(99)": 0.5996,
+            "max": 7.5666,
+            "avg": 0.01790597204331856
+        },
+        "http_req_blocked": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 7.8977,
+            "avg": 0.004105746863222173,
+            "med": 0,
+            "p(50)": 0
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 104775,
+            "value": 1
+        },
+        "iterations": {
+            "rate": 268.0398332263188,
+            "count": 104774
+        },
+        "http_req_duration": {
+            "max": 815.9592,
+            "avg": 60.38836575354266,
+            "med": 31.9377,
+            "p(50)": 31.9377,
+            "p(95)": 174.56947999999986,
+            "p(99)": 230.65341999999967
+        },
+        "http_req_waiting": {
+            "p(50)": 31.742,
+            "p(95)": 174.22377999999992,
+            "p(99)": 230.0663959999999,
+            "max": 815.9592,
+            "avg": 60.08226425647698,
+            "med": 31.742
+        },
+        "http_req_receiving": {
+            "avg": 0.28819552502266116,
+            "med": 0,
+            "p(50)": 0,
+            "p(95)": 1.0233,
+            "p(99)": 2.781267999999993,
+            "max": 8.572
+        },
+        "iteration_duration": {
+            "avg": 60.609668501727676,
+            "med": 32.146699999999996,
+            "p(50)": 32.146699999999996,
+            "p(95)": 174.73911999999996,
+            "p(99)": 230.75174900000022,
+            "max": 327.8767
+        },
+        "vus_max": {
+            "max": 50,
+            "value": 50,
+            "min": 50
+        },
+        "data_sent": {
+            "count": 22214654,
+            "rate": 56831.00915628282
+        },
+        "http_reqs": {
+            "rate": 268.1191394934272,
+            "count": 104805
+        },
+        "http_req_duration{expected_response:true}": {
+            "max": 815.9592,
+            "avg": 60.38836575354266,
+            "med": 31.9377,
+            "p(50)": 31.9377,
+            "p(95)": 174.56947999999986,
+            "p(99)": 230.65341999999967
+        }
+    },
+    "setup_data": {
+        "prefix": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-",
+        "runId": "60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4",
+        "authCookie": "stockflow_session=fwBoXvmtXgueFyBeE5a9qFTAepWHga0Yuo-nEzNdtJo",
+        "count": 100,
+        "createdAt": "2026-11-30T13:13:16.289Z",
+        "creationCount": 100,
+        "creationPrefix": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-",
+        "movementIds": [
+            "5d2989ba-0f83-4916-b474-ceeaf0968023",
+            "bf80d8c7-bedc-494c-9ec6-fcf942283b9f",
+            "ab1c8359-6896-483f-83e1-88be6d70e260",
+            "f2c724ad-0e3e-4da9-8e20-72f16e07b819",
+            "b17d76d6-9e0c-4600-83f4-60378c7e1175",
+            "08a31f59-da39-4b90-b18f-764995099118",
+            "b845ad09-0055-421f-beeb-6c2d675a7292",
+            "9a09f4d1-6f27-4343-b06c-e76288d23b2c",
+            "4867c67b-82b0-49c4-802a-922a47a04ab9",
+            "9bbabd8f-096f-4822-a91f-2df09c632a03",
+            "42fc02b6-1f5c-4f12-bbba-559f4e4330a7",
+            "198c8ef4-59e1-4c90-832b-0c57724ffb55",
+            "24ce02de-9cfd-4d19-abde-321f7cdf2fcd",
+            "5a584c14-ac7f-4a24-9f57-1fd86c9c819a",
+            "ca806372-c61b-498c-b97b-ac2d90b77e8b",
+            "cc50f89b-d19e-453f-a0e3-f4ecd4ecb517",
+            "05b75c88-fea0-46da-9ba1-ed09849f833e",
+            "91a15fa3-b532-46b7-a393-aca8a8636e43",
+            "d0c5573c-e756-49c7-bd24-8c658f4f5916",
+            "2d50ef84-7365-49d1-bdb7-b84f96bfec71",
+            "18017d06-599e-4aac-a3e0-bce3bd3de966",
+            "d3befb5c-3fa3-40ee-90e6-36ea5396f66c",
+            "d21d68ba-47b7-48ae-9e3b-5bd46bfcd56b",
+            "0187b676-35c3-48fd-b1d8-dbf4dfcd001f",
+            "aebee602-c044-4954-b2db-f822a7bb6fcb",
+            "4b6b394a-ed5c-4e06-ad99-074350946a21",
+            "7748e3a0-0457-4b24-b2da-1113b6a59a1a",
+            "b4d3311a-cd86-4037-9234-55e1c0d9d17c",
+            "bdd6741f-b006-4a96-9692-c8981f0cbd7f",
+            "5f45bd30-2f14-40c1-ac20-dd51595ca3d4",
+            "6dd1401b-cf4c-4089-a37d-8f88f4e6f9f9",
+            "67983701-0b7b-436a-a3cc-ed25756b37fa",
+            "b6c266fd-67de-477b-b1e2-cfddea7ee86e",
+            "82255367-3fc3-4987-8a5e-31560315a572",
+            "cd7f898d-1208-447f-8e76-3596e618470b",
+            "0303f13b-7bc4-4bc4-a1f3-53c74afc3ae5",
+            "22705c0e-3821-4701-a4bb-81553ba1eaef",
+            "ac22d104-bc65-40df-9a14-798e0905fe99",
+            "46a36cfc-cd22-4573-a8f6-4986a886f5b0",
+            "01197d59-3497-45ce-8833-033b867e8718",
+            "71039dbc-5e4e-48af-b755-ef9b6b014d7d",
+            "6fe91a54-d447-44bc-a0c0-105bd1170c73",
+            "8c875ad5-79f7-4df8-8662-29d4a4d05c4d",
+            "71bdc517-008c-4f08-9efc-95c6fb522a81",
+            "cdc42dd6-f40b-43b8-a1b8-da7ad218e824",
+            "3c4a1fc3-c875-40bd-8751-07a930961750",
+            "9fd86d4e-268d-494a-8a7a-18e9f35d6ca2",
+            "647f61d4-fc47-46d6-b54b-6e4a53fd0f1e",
+            "6ef986bc-1c63-4ea1-8e68-b0dffeedcd10",
+            "82679628-2449-42f5-a8e3-8cfc72ba4959"
+        ],
+        "products": [
+            {
+                "id": "1b252431-9dc6-4ac4-a9f3-693c97f38dbd",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-0"
+            },
+            {
+                "id": "5d2989ba-0f83-4916-b474-ceeaf0968023",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-1"
+            },
+            {
+                "id": "ccffdd57-4f98-4fc6-a2ee-8deacdff1275",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-2"
+            },
+            {
+                "id": "bf80d8c7-bedc-494c-9ec6-fcf942283b9f",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-3"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-4",
+                "id": "0782b02d-c3a1-494e-abc2-afc5fcc30b5d",
+                "role": "query"
+            },
+            {
+                "id": "ab1c8359-6896-483f-83e1-88be6d70e260",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-5"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-6",
+                "id": "0f830491-e0a2-4265-af01-659437ec29dc",
+                "role": "query"
+            },
+            {
+                "id": "f2c724ad-0e3e-4da9-8e20-72f16e07b819",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-7"
+            },
+            {
+                "id": "8f551217-96cb-4eb2-9a2a-e89b0b201949",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-8"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-9",
+                "id": "b17d76d6-9e0c-4600-83f4-60378c7e1175",
+                "role": "movement"
+            },
+            {
+                "id": "d65b9bb6-2e48-4d99-99a8-9c63b65c5f6c",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-10"
+            },
+            {
+                "id": "08a31f59-da39-4b90-b18f-764995099118",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-11"
+            },
+            {
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-12",
+                "id": "64f866d9-a9e8-424b-8158-0eb129310fb4"
+            },
+            {
+                "id": "b845ad09-0055-421f-beeb-6c2d675a7292",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-13"
+            },
+            {
+                "id": "2ef5cbc1-498f-41fd-bbef-89230acc27ec",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-14"
+            },
+            {
+                "id": "9a09f4d1-6f27-4343-b06c-e76288d23b2c",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-15"
+            },
+            {
+                "id": "f2fc33c4-6ea0-4512-a41b-cbb400e18054",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-16"
+            },
+            {
+                "id": "4867c67b-82b0-49c4-802a-922a47a04ab9",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-17"
+            },
+            {
+                "id": "36d7b23e-3a0b-4827-9b93-bf96970022e8",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-18"
+            },
+            {
+                "id": "9bbabd8f-096f-4822-a91f-2df09c632a03",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-19"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-20",
+                "id": "a301d7c5-8fc6-42f5-8a31-92cb49570a1a",
+                "role": "query"
+            },
+            {
+                "id": "42fc02b6-1f5c-4f12-bbba-559f4e4330a7",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-21"
+            },
+            {
+                "id": "168d14a8-e769-4dd6-8ed5-ca0359e41dc4",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-22"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-23",
+                "id": "198c8ef4-59e1-4c90-832b-0c57724ffb55",
+                "role": "movement"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-24",
+                "id": "8da5c248-a6d6-4f24-98ba-8dc9db2f4687",
+                "role": "query"
+            },
+            {
+                "id": "24ce02de-9cfd-4d19-abde-321f7cdf2fcd",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-25"
+            },
+            {
+                "id": "a7f92b25-009c-402a-959f-85ceabd33f66",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-26"
+            },
+            {
+                "id": "5a584c14-ac7f-4a24-9f57-1fd86c9c819a",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-27"
+            },
+            {
+                "id": "f932a078-f98c-481f-84d5-25e22f4010c1",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-28"
+            },
+            {
+                "id": "ca806372-c61b-498c-b97b-ac2d90b77e8b",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-29"
+            },
+            {
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-30",
+                "id": "f6535692-6fc7-4a51-9209-5adacebf190c"
+            },
+            {
+                "id": "cc50f89b-d19e-453f-a0e3-f4ecd4ecb517",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-31"
+            },
+            {
+                "id": "f3bfcc33-ddab-418d-8d8c-6b3af7a6830b",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-32"
+            },
+            {
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-33",
+                "id": "05b75c88-fea0-46da-9ba1-ed09849f833e"
+            },
+            {
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-34",
+                "id": "ab9c79ab-9625-4501-bea9-bcdf94d90e5b"
+            },
+            {
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-35",
+                "id": "91a15fa3-b532-46b7-a393-aca8a8636e43"
+            },
+            {
+                "id": "a285da1c-fae1-44e1-9f20-c0a0522bcb2d",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-36"
+            },
+            {
+                "id": "d0c5573c-e756-49c7-bd24-8c658f4f5916",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-37"
+            },
+            {
+                "id": "cc340087-1969-47ed-b083-87e45cca0284",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-38"
+            },
+            {
+                "id": "2d50ef84-7365-49d1-bdb7-b84f96bfec71",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-39"
+            },
+            {
+                "id": "e5ddc1d7-1d62-42f1-bbc6-b0022965b848",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-40"
+            },
+            {
+                "id": "18017d06-599e-4aac-a3e0-bce3bd3de966",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-41"
+            },
+            {
+                "id": "9a12ba85-af02-4d4b-8034-6bfcd47a0cb4",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-42"
+            },
+            {
+                "id": "d3befb5c-3fa3-40ee-90e6-36ea5396f66c",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-43"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-44",
+                "id": "d6c48ab1-5fe2-4e4d-bcfa-53a239efe55f",
+                "role": "query"
+            },
+            {
+                "id": "d21d68ba-47b7-48ae-9e3b-5bd46bfcd56b",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-45"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-46",
+                "id": "cef845e6-42fd-4391-bb96-c21425623e02",
+                "role": "query"
+            },
+            {
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-47",
+                "id": "0187b676-35c3-48fd-b1d8-dbf4dfcd001f"
+            },
+            {
+                "id": "b6176635-e725-4a2b-9d3f-05e46ddf9ab4",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-48"
+            },
+            {
+                "id": "aebee602-c044-4954-b2db-f822a7bb6fcb",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-49"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-50",
+                "id": "368168bc-9d95-48d6-9a73-15c3f369f17b",
+                "role": "query"
+            },
+            {
+                "id": "4b6b394a-ed5c-4e06-ad99-074350946a21",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-51"
+            },
+            {
+                "id": "1e92b61f-dec4-4aa7-8abc-46cb1cc978cf",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-52"
+            },
+            {
+                "id": "7748e3a0-0457-4b24-b2da-1113b6a59a1a",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-53"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-54",
+                "id": "fc0f9864-0c72-4046-9319-7d5db7b5ee6c",
+                "role": "query"
+            },
+            {
+                "id": "b4d3311a-cd86-4037-9234-55e1c0d9d17c",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-55"
+            },
+            {
+                "id": "30e71572-0154-49d8-80d8-d14158b4a89f",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-56"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-57",
+                "id": "bdd6741f-b006-4a96-9692-c8981f0cbd7f",
+                "role": "movement"
+            },
+            {
+                "id": "ca48eb7b-d5e8-4c94-aa10-dacb662238ab",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-58"
+            },
+            {
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-59",
+                "id": "5f45bd30-2f14-40c1-ac20-dd51595ca3d4"
+            },
+            {
+                "id": "41221989-3ea4-43b4-a1d4-7d4a2e38703f",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-60"
+            },
+            {
+                "id": "6dd1401b-cf4c-4089-a37d-8f88f4e6f9f9",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-61"
+            },
+            {
+                "id": "a94b6655-f156-4c1b-b90c-a40df374d459",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-62"
+            },
+            {
+                "id": "67983701-0b7b-436a-a3cc-ed25756b37fa",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-63"
+            },
+            {
+                "id": "2a8ff1a2-e247-4382-a010-e9b9941ff16e",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-64"
+            },
+            {
+                "id": "b6c266fd-67de-477b-b1e2-cfddea7ee86e",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-65"
+            },
+            {
+                "id": "992cfa23-56c2-412e-b0e4-72dc5a65f711",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-66"
+            },
+            {
+                "id": "82255367-3fc3-4987-8a5e-31560315a572",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-67"
+            },
+            {
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-68",
+                "id": "376ed58b-0c2f-499d-bab1-c9a4ec85e448"
+            },
+            {
+                "id": "cd7f898d-1208-447f-8e76-3596e618470b",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-69"
+            },
+            {
+                "id": "d596884b-67bc-47f8-89ae-1f0acfdbf2b6",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-70"
+            },
+            {
+                "id": "0303f13b-7bc4-4bc4-a1f3-53c74afc3ae5",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-71"
+            },
+            {
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-72",
+                "id": "bb7e5313-a174-44a1-9f8f-1df0ac68eecc"
+            },
+            {
+                "id": "22705c0e-3821-4701-a4bb-81553ba1eaef",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-73"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-74",
+                "id": "13fb318c-e81a-4691-90b6-5e73a1cceeb4",
+                "role": "query"
+            },
+            {
+                "id": "ac22d104-bc65-40df-9a14-798e0905fe99",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-75"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-76",
+                "id": "48f76aaf-ef53-43af-b51d-598154908cbe",
+                "role": "query"
+            },
+            {
+                "id": "46a36cfc-cd22-4573-a8f6-4986a886f5b0",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-77"
+            },
+            {
+                "id": "bd58d1be-38db-4a9a-8b1e-d93a2897ae71",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-78"
+            },
+            {
+                "id": "01197d59-3497-45ce-8833-033b867e8718",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-79"
+            },
+            {
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-80",
+                "id": "a9d0085e-68fd-4788-b434-a10a4c8a6a17"
+            },
+            {
+                "id": "71039dbc-5e4e-48af-b755-ef9b6b014d7d",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-81"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-82",
+                "id": "b5a4dd93-56f9-45cc-910a-4afd70129504",
+                "role": "query"
+            },
+            {
+                "id": "6fe91a54-d447-44bc-a0c0-105bd1170c73",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-83"
+            },
+            {
+                "id": "d024d76e-a42e-41b9-a0b5-89c81e92367d",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-84"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-85",
+                "id": "8c875ad5-79f7-4df8-8662-29d4a4d05c4d",
+                "role": "movement"
+            },
+            {
+                "id": "415523f4-0f5b-4c6f-8079-eb132ed55468",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-86"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-87",
+                "id": "71bdc517-008c-4f08-9efc-95c6fb522a81",
+                "role": "movement"
+            },
+            {
+                "id": "e6d71a5a-e0fa-49aa-b0ad-afa347c4f58d",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-88"
+            },
+            {
+                "id": "cdc42dd6-f40b-43b8-a1b8-da7ad218e824",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-89"
+            },
+            {
+                "id": "e422e239-0faf-4f59-8460-acf81b651a28",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-90"
+            },
+            {
+                "id": "3c4a1fc3-c875-40bd-8751-07a930961750",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-91"
+            },
+            {
+                "id": "48afff7e-c8c9-419a-ba9d-014d4a58111f",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-92"
+            },
+            {
+                "id": "9fd86d4e-268d-494a-8a7a-18e9f35d6ca2",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-93"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-94",
+                "id": "50e4a6e2-6e13-459b-b8ba-c5e0c2049934",
+                "role": "query"
+            },
+            {
+                "id": "647f61d4-fc47-46d6-b54b-6e4a53fd0f1e",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-95"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-96",
+                "id": "751fd45d-84ba-4ea6-a723-2fdc275bdd4c",
+                "role": "query"
+            },
+            {
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-97",
+                "id": "6ef986bc-1c63-4ea1-8e68-b0dffeedcd10",
+                "role": "movement"
+            },
+            {
+                "id": "01431dfe-aed3-46de-92bc-38d2ca064152",
+                "role": "query",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-QUERY-98"
+            },
+            {
+                "id": "82679628-2449-42f5-a8e3-8cfc72ba4959",
+                "role": "movement",
+                "sku": "PERF-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4-MOVEMENT-99"
+            }
+        ],
+        "queryIds": [
+            "1b252431-9dc6-4ac4-a9f3-693c97f38dbd",
+            "ccffdd57-4f98-4fc6-a2ee-8deacdff1275",
+            "0782b02d-c3a1-494e-abc2-afc5fcc30b5d",
+            "0f830491-e0a2-4265-af01-659437ec29dc",
+            "8f551217-96cb-4eb2-9a2a-e89b0b201949",
+            "d65b9bb6-2e48-4d99-99a8-9c63b65c5f6c",
+            "64f866d9-a9e8-424b-8158-0eb129310fb4",
+            "2ef5cbc1-498f-41fd-bbef-89230acc27ec",
+            "f2fc33c4-6ea0-4512-a41b-cbb400e18054",
+            "36d7b23e-3a0b-4827-9b93-bf96970022e8",
+            "a301d7c5-8fc6-42f5-8a31-92cb49570a1a",
+            "168d14a8-e769-4dd6-8ed5-ca0359e41dc4",
+            "8da5c248-a6d6-4f24-98ba-8dc9db2f4687",
+            "a7f92b25-009c-402a-959f-85ceabd33f66",
+            "f932a078-f98c-481f-84d5-25e22f4010c1",
+            "f6535692-6fc7-4a51-9209-5adacebf190c",
+            "f3bfcc33-ddab-418d-8d8c-6b3af7a6830b",
+            "ab9c79ab-9625-4501-bea9-bcdf94d90e5b",
+            "a285da1c-fae1-44e1-9f20-c0a0522bcb2d",
+            "cc340087-1969-47ed-b083-87e45cca0284",
+            "e5ddc1d7-1d62-42f1-bbc6-b0022965b848",
+            "9a12ba85-af02-4d4b-8034-6bfcd47a0cb4",
+            "d6c48ab1-5fe2-4e4d-bcfa-53a239efe55f",
+            "cef845e6-42fd-4391-bb96-c21425623e02",
+            "b6176635-e725-4a2b-9d3f-05e46ddf9ab4",
+            "368168bc-9d95-48d6-9a73-15c3f369f17b",
+            "1e92b61f-dec4-4aa7-8abc-46cb1cc978cf",
+            "fc0f9864-0c72-4046-9319-7d5db7b5ee6c",
+            "30e71572-0154-49d8-80d8-d14158b4a89f",
+            "ca48eb7b-d5e8-4c94-aa10-dacb662238ab",
+            "41221989-3ea4-43b4-a1d4-7d4a2e38703f",
+            "a94b6655-f156-4c1b-b90c-a40df374d459",
+            "2a8ff1a2-e247-4382-a010-e9b9941ff16e",
+            "992cfa23-56c2-412e-b0e4-72dc5a65f711",
+            "376ed58b-0c2f-499d-bab1-c9a4ec85e448",
+            "d596884b-67bc-47f8-89ae-1f0acfdbf2b6",
+            "bb7e5313-a174-44a1-9f8f-1df0ac68eecc",
+            "13fb318c-e81a-4691-90b6-5e73a1cceeb4",
+            "48f76aaf-ef53-43af-b51d-598154908cbe",
+            "bd58d1be-38db-4a9a-8b1e-d93a2897ae71",
+            "a9d0085e-68fd-4788-b434-a10a4c8a6a17",
+            "b5a4dd93-56f9-45cc-910a-4afd70129504",
+            "d024d76e-a42e-41b9-a0b5-89c81e92367d",
+            "415523f4-0f5b-4c6f-8079-eb132ed55468",
+            "e6d71a5a-e0fa-49aa-b0ad-afa347c4f58d",
+            "e422e239-0faf-4f59-8460-acf81b651a28",
+            "48afff7e-c8c9-419a-ba9d-014d4a58111f",
+            "50e4a6e2-6e13-459b-b8ba-c5e0c2049934",
+            "751fd45d-84ba-4ea6-a723-2fdc275bdd4c",
+            "01431dfe-aed3-46de-92bc-38d2ca064152"
+        ],
+        "performanceEmail": "perf-60b93a2f-a426-42a3-8fad-8b3e7bcbe9d4@stockflow.invalid",
+        "performanceUserId": "69230803-994e-4ee1-a58d-e61f8e1e1e8b"
+    }
+}

@@ -1,0 +1,106 @@
+@startuml
+' Fluxo baseado em stock-movement.routes, controller, service e repository.
+title StockFlow — Sequência: Entrada e Saída de Estoque
+autonumber
+hide footbox
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #526B88
+  LifeLineBorderColor #526B88
+  LifeLineBackgroundColor #F5F8FC
+  ParticipantBorderColor #385779
+  ParticipantBackgroundColor #EAF0F8
+  ParticipantFontColor #172B45
+  ActorBorderColor #385779
+  ActorFontColor #172B45
+}
+skinparam DefaultFontName Arial
+
+actor "Usuário autenticado" as User
+boundary "Frontend StockFlow" as UI
+control "Middleware authenticate" as Auth
+control "StockMovementController" as Controller
+control "StockMovementService" as Service
+control "StockMovementRepository" as Repo
+database "PostgreSQL / Prisma" as DB
+
+User -> UI: Informar produto, tipo e quantidade
+UI -> Auth: POST /stock-movements (cookie de sessão)
+Auth -> DB: Buscar sessão válida e usuário ativo
+DB --> Auth: Sessão / usuário
+
+alt Sessão inválida ou ausente
+  Auth --> UI: HTTP 401
+  UI --> User: Solicitar autenticação
+else Sessão válida
+  Auth -> Controller: Encaminhar requisição
+  Controller -> Controller: Validar payload (Zod)
+  alt Payload inválido
+    Controller --> UI: HTTP 400 + detalhes
+    UI --> User: Exibir erros de validação
+  else Payload válido
+    Controller -> Service: createStockMovement(input, performedById)
+    Service -> DB: Iniciar prisma.$transaction
+    Service -> Repo: findProductById(tx, productId)
+    Repo -> DB: SELECT Product.id
+    DB --> Repo: Produto ou null
+    Repo --> Service: Produto ou null
+
+    alt Produto não encontrado
+      Service -> DB: Rollback da transação
+      Service --> Controller: NOT_FOUND
+      Controller --> UI: HTTP 404
+      UI --> User: Produto não encontrado
+    else Produto encontrado
+      alt type = ENTRY
+        opt supplierId informado
+          Service -> DB: Verificar se Supplier está ativo
+          DB --> Service: Fornecedor ativo ou inexistente
+          alt Fornecedor inválido/inativo
+            Service -> DB: Rollback da transação
+            Service --> Controller: SUPPLIER_NOT_FOUND
+            Controller --> UI: HTTP 404
+            UI --> User: Fornecedor não encontrado
+          end
+        end
+        Service -> Repo: increaseProductQuantity(tx, productId, quantity)
+        Repo -> DB: UPDATE Product SET quantity = quantity + quantidade
+        DB --> Repo: Produto atualizado
+        Service -> Repo: createStockMovement(tx, input + performedById)
+        Repo -> DB: INSERT StockMovement (ENTRY)
+        DB --> Repo: Movimento criado
+        Service -> DB: Commit da transação
+        Service --> Controller: Movimentação criada
+        Controller --> UI: HTTP 201 + movimentação
+        UI --> User: Atualizar saldo e histórico
+      else type = EXIT
+        Service -> Repo: decreaseProductQuantity(tx, productId, quantity)
+        Repo -> DB: UPDATE Product SET quantity = quantity - quantidade\nWHERE id = productId AND quantity >= quantidade
+        DB --> Repo: count (linhas atualizadas)
+        alt count = 0 (saldo insuficiente)
+          Service -> DB: Rollback da transação
+          Service --> Controller: INSUFFICIENT_STOCK
+          Controller --> UI: HTTP 409
+          UI --> User: Exibir saldo insuficiente
+        else count = 1
+          Service -> Repo: createStockMovement(tx, input + performedById)
+          Repo -> DB: INSERT StockMovement (EXIT)
+          DB --> Repo: Movimento criado
+          Service -> DB: Commit da transação
+          Service --> Controller: Movimentação criada
+          Controller --> UI: HTTP 201 + movimentação
+          UI --> User: Atualizar saldo e histórico
+        end
+      end
+    end
+  end
+end
+
+note over Service,DB
+  Entrada: incrementa o saldo e registra ENTRY na mesma transação.
+  Saída: updateMany é condicional (quantity >= quantidade solicitada).
+  Em duas saídas concorrentes sobre saldo 10, ambas solicitando 7,
+  apenas uma atualização afeta uma linha; a outra recebe HTTP 409.
+  O histórico registra apenas a saída confirmada.
+end note
+@enduml

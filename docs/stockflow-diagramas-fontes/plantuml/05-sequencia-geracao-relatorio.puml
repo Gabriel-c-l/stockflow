@@ -1,0 +1,109 @@
+@startuml
+' Fluxo baseado nas rotas/controller/service do módulo /reports.
+title StockFlow — Sequência: Geração, Consulta e Exportação de Relatório
+autonumber
+hide footbox
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #526B88
+  LifeLineBorderColor #526B88
+  LifeLineBackgroundColor #F5F8FC
+  ParticipantBorderColor #385779
+  ParticipantBackgroundColor #EAF0F8
+  ParticipantFontColor #172B45
+  ActorBorderColor #385779
+  ActorFontColor #172B45
+}
+skinparam DefaultFontName Arial
+
+actor "Administrador ou Gestor" as User
+boundary "Frontend / Reports" as UI
+control "Middleware authenticate" as Auth
+control "authorize(ADMIN, MANAGER)" as Role
+control "ReportController" as Controller
+control "ReportService" as Service
+database "PostgreSQL / Prisma" as DB
+
+User -> UI: Abrir Relatórios / selecionar tipo e filtros
+UI -> Auth: GET /reports (cookie de sessão)
+Auth -> DB: Validar sessão e usuário ativo
+DB --> Auth: Sessão válida
+Auth -> Role: Verificar perfil
+alt Perfil não autorizado (OPERATOR)
+  Role --> UI: HTTP 403
+  UI --> User: Acesso negado / opção não exibida
+else ADMIN ou MANAGER
+  Role -> Controller: Listar relatórios
+  Controller -> Service: listReports()
+  Service -> DB: SELECT últimos 50 Reports por generatedAt desc
+  DB --> Service: Lista de relatórios
+  Service --> Controller: Lista
+  Controller --> UI: HTTP 200 + reports
+  UI --> User: Exibir histórico de relatórios
+
+  opt Gerar novo relatório
+    User -> UI: Selecionar tipo e filtros
+    UI -> Auth: POST /reports { type, filtros }
+    Auth -> Role: Validar sessão e perfil
+    Role -> Controller: create(request, response)
+    Controller -> Controller: Validar payload com Zod
+    alt Payload inválido
+      Controller --> UI: HTTP 400 + detalhes
+      UI --> User: Exibir erros de validação
+    else Payload válido
+      Controller -> Service: generateReport(input, generatedById)
+      Service -> DB: Iniciar prisma.$transaction
+      alt INVENTORY_OVERVIEW
+        Service -> DB: Consultar produtos ativos e categorias
+        DB --> Service: Produtos e saldos atuais
+        Service -> Service: Montar resumo e linhas do inventário
+      else LOW_STOCK
+        Service -> DB: Consultar produtos ativos com quantity > 0
+        Service -> DB: Consultar produtos ativos com quantity = 0
+        DB --> Service: Produtos abaixo do mínimo e zerados
+        Service -> Service: Separar listas e totais
+      else MOVEMENT_HISTORY
+        Service -> DB: Contar movimentos com filtros
+        Service -> DB: Buscar até 1.000 movimentos (mais recentes primeiro)
+        DB --> Service: Contagem e movimentos
+        Service -> Service: Montar filtros, resumo e detalhes
+      end
+      Service -> DB: INSERT Report (type, generatedAt, details JSONB, generatedById)
+      opt MOVEMENT_HISTORY com movimentos incluídos
+        Service -> DB: INSERT ReportStockMovement (reportId, movementId)
+      end
+      Service -> DB: Commit da transação
+      DB --> Service: Report persistido
+      Service --> Controller: Report + contagem de vínculos
+      Controller --> UI: HTTP 201 + report
+      UI --> User: Exibir relatório salvo
+    end
+  end
+
+  opt Consultar detalhes de um relatório existente
+    User -> UI: Selecionar relatório no histórico
+    UI -> Auth: GET /reports/:id
+    Auth -> Role: Validar perfil ADMIN/MANAGER
+    Role -> Controller: getById
+    Controller -> Service: getReportById(id)
+    Service -> DB: SELECT Report + gerador + movimentos associados
+    DB --> Service: Snapshot e vínculos
+    Service --> Controller: Report detalhado
+    Controller --> UI: HTTP 200 + report
+    UI --> User: Exibir snapshot persistido
+  end
+
+  opt Exportar CSV
+    User -> UI: Clicar em Exportar CSV
+    UI -> UI: Converter details do snapshot em linhas CSV
+    UI --> User: Download CSV
+  end
+end
+
+note over Service,DB
+  Report.details conserva o snapshot JSONB do momento da geração.
+  INVENTORY_OVERVIEW e LOW_STOCK não criam vínculos em ReportStockMovement.
+  MOVEMENT_HISTORY cria associações para os movimentos incluídos (limite 1.000).
+  O CSV é montado no frontend com os dados do snapshot; não é armazenado no banco.
+end note
+@enduml

@@ -173,3 +173,7 @@ Thumbs.db
 .windsurf/
 .agents/
 skills-lock.json
+
+# Local synthetic datasets and k6 performance results
+/backend/performance/results/*
+!/backend/performance/results/.gitkeep

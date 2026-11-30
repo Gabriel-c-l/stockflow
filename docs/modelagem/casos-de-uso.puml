@@ -2,6 +2,10 @@
 left to right direction
 skinparam actorStyle awesome
 skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor White
+  BorderColor #526A86
+}
 
 title StockFlow - Diagrama de Casos de Uso
 
@@ -29,7 +33,11 @@ rectangle "StockFlow" {
   usecase "Manter categorias" as UCManageCategories
   usecase "Manter fornecedores" as UCManageSuppliers
   usecase "Administrar usuários" as UCUsers
-  usecase "Gerar relatórios gerenciais" as UCReports
+  usecase "Gerar relatório de inventário" as UCInventoryReport
+  usecase "Gerar relatório de movimentações" as UCMovementReport
+  usecase "Gerar relatório de estoque baixo" as UCLowStockReport
+  usecase "Consultar histórico de relatórios" as UCReportHistory
+  usecase "Exportar relatório CSV" as UCExport
 }
 
 User --> UCLogout
@@ -54,10 +62,22 @@ Manager --> UCManageProducts
 Manager --> UCManageCategories
 Manager --> UCManageSuppliers
 
-note right of UCReports
-  Funcionalidade futura.
-  A tela atual é um placeholder;
-  não existe endpoint de relatório.
+Admin --> UCInventoryReport
+Admin --> UCMovementReport
+Admin --> UCLowStockReport
+Admin --> UCReportHistory
+Manager --> UCInventoryReport
+Manager --> UCMovementReport
+Manager --> UCLowStockReport
+Manager --> UCReportHistory
+
+UCExport .> UCReportHistory : <<extend>>
+
+note right of UCInventoryReport
+  Relatórios persistidos como snapshots.
+  A API de /reports autoriza ADMIN e MANAGER.
+  OPERATOR não recebe a opção na interface
+  e não é autorizado pela rota.
 end note
 
 @enduml

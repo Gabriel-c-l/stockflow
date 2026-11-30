@@ -1,3 +1,4 @@
+
 export const VU_LEVELS = [1, 5, 10, 25, 50];
 export const WARMUP_DURATION_SECONDS = 30;
 export const MEASUREMENT_DURATION_SECONDS = 60;
@@ -5,29 +6,25 @@ export const MEASUREMENT_DURATION_SECONDS = 60;
 export function getBaseUrl() {
   const baseUrl = (__ENV.PERF_BASE_URL || "http://127.0.0.1:3333").trim();
 
-  let parsed;
-  try {
-    parsed = new URL(baseUrl);
-  } catch {
-    throw new Error("PERF_BASE_URL must be a valid local HTTP or HTTPS URL.");
-  }
+  // k6 does not provide URL as a native global.
+  // Validate the local API origin using a regular expression instead.
+  const match = /^(https?):\/\/(localhost|127\.0\.0\.1|\[::1\])(?::(\d{1,5}))?\/?$/i.exec(baseUrl);
 
-  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    throw new Error("PERF_BASE_URL must use HTTP or HTTPS.");
-  }
-
-  if (parsed.username || parsed.password) {
-    throw new Error("PERF_BASE_URL must not contain credentials.");
-  }
-
-  const hostname = parsed.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (!["localhost", "127.0.0.1", "::1"].includes(hostname)) {
+  if (!match) {
     throw new Error(
-      "PERF_BASE_URL is restricted to localhost, 127.0.0.1 or ::1.",
+      "PERF_BASE_URL must be a local HTTP or HTTPS origin.",
     );
   }
 
-  return parsed.toString().replace(/\/$/, "");
+  const protocol = match[1].toLowerCase();
+  const hostname = match[2].toLowerCase();
+  const port = match[3] || "";
+
+  if (port && (Number(port) < 1 || Number(port) > 65535)) {
+    throw new Error("PERF_BASE_URL contains an invalid port.");
+  }
+
+  return `${protocol}://${hostname}${port ? `:${port}` : ""}`;
 }
 
 export const options = {

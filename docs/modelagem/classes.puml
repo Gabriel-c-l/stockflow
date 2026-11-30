@@ -1,10 +1,10 @@
 @startuml
-title StockFlow - Modelo de Dados (Prisma / PostgreSQL)
-skinparam classAttributeIconSize 0
+title StockFlow - Diagrama de Classes do Modelo Persistido
 hide methods
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
 
-' Enums persistidos
-
+' Enums definidos no schema Prisma
 enum UserRole {
   ADMIN
   MANAGER
@@ -14,6 +14,12 @@ enum UserRole {
 enum StockMovementType {
   ENTRY
   EXIT
+}
+
+enum ReportType {
+  INVENTORY_OVERVIEW
+  MOVEMENT_HISTORY
+  LOW_STOCK
 }
 
 class User {
@@ -88,17 +94,44 @@ class Supplier {
   +updatedAt: DateTime
 }
 
+class Report {
+  +id: UUID <<PK>>
+  +type: ReportType
+  +generatedAt: DateTime
+  +details: Json
+  +generatedById: UUID? <<FK>>
+}
+
+class ReportStockMovement {
+  +reportId: UUID <<PK, FK>>
+  +movementId: UUID <<PK, FK>>
+}
+
 User "1" -- "0..*" Session : sessions
 Category "0..1" -- "0..*" Product : classifies
 Product "1" -- "0..*" StockMovement : movements
 User "0..1" -- "0..*" StockMovement : performedBy
 Supplier "0..1" -- "0..*" StockMovement : supplier
+User "0..1" -- "0..*" Report : generatedBy
+Report "1" -- "0..*" ReportStockMovement : links
+StockMovement "1" -- "0..*" ReportStockMovement : includedIn
 
 note bottom of StockMovement
   ENTRY aumenta Product.quantity.
   EXIT reduz Product.quantity.
   Saldo e movimentação são atualizados
   dentro da mesma transação.
+end note
+
+note bottom of Report
+  details JSONB armazena o snapshot
+  do relatório no momento da geração.
+end note
+
+note bottom of ReportStockMovement
+  Entidade associativa com PK composta.
+  Usada para os movimentos incluídos
+  em relatórios MOVEMENT_HISTORY.
 end note
 
 note bottom of User

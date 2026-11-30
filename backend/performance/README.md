@@ -65,6 +65,7 @@ Exemplo no PowerShell:
 $performanceUrl = "postgresql://USUARIO:SENHA@127.0.0.1:5432/stockflow_perf"
 $env:PERF_DATABASE_URL = $performanceUrl
 $env:DATABASE_URL = $performanceUrl
+$env:PERF_PASSWORD = "Use-uma-senha-temporaria-forte-para-o-teste"
 ```
 
 Gere o Prisma Client e aplique as migrations exclusivamente no banco
@@ -87,9 +88,12 @@ npx tsx scripts/prepare-data.ts --count 500
 npx tsx scripts/prepare-data.ts --count 1000
 ```
 
-Cada preparação cria um identificador exclusivo, SKUs iniciados por
-`PERF-<run-id>-`, produtos sintéticos com saldo suficiente e um registro
-JSON em `results/performance-run.json`.
+Cada preparação cria um identificador exclusivo, uma conta ADMIN descartável
+(`perf-<run-id>@stockflow.invalid`), SKUs iniciados por `PERF-<run-id>-`,
+produtos sintéticos com saldo suficiente e um registro JSON em
+`results/performance-run.json`. A conta é usada apenas para autenticar o k6,
+sem depender de credenciais do ambiente de desenvolvimento. O arquivo de
+registro armazena o ID e email do usuário, nunca a senha.
 
 O registro contém o run ID, prefixo, IDs de consulta e IDs de movimentação.
 Não contém usuário, senha ou a URL completa da conexão.
@@ -140,17 +144,25 @@ No PowerShell:
 cd backend
 npm run build
 $env:DATABASE_URL = $env:PERF_DATABASE_URL
+$env:CORS_ORIGINS = "http://127.0.0.1:3333"
 npm start
 ```
 
 Configure `PERF_BASE_URL` se a API não estiver em `http://127.0.0.1:3333`.
+O `CORS_ORIGINS` do processo da API deve incluir exatamente a origem usada por
+`PERF_BASE_URL` (por padrão `http://127.0.0.1:3333`), pois o k6 envia o cabeçalho
+`Origin` e a proteção CSRF valida essa origem nas requisições de escrita.
 Configure `PERF_RUN_ID` com o identificador registrado pela preparação.
+Mantenha `PERF_PASSWORD` no ambiente durante a execução do k6. Cada cenário faz
+um único login no `setup` e compartilha a sessão temporária com seus VUs; as
+requisições de escrita enviam o cabeçalho `Origin` permitido pelo middleware
+CSRF. Não use as credenciais pessoais do ambiente de desenvolvimento.
 Configure `PERF_EXECUTION_ID` com um identificador exclusivo em toda repetição.
 O destino k6 aceita somente `localhost`, `127.0.0.1` e `::1`.
 
 Exemplos de execução:
 
-```bash
+```powershell
 cd backend/performance
 
 k6 run scripts/get-products.js
@@ -158,6 +170,16 @@ k6 run scripts/get-product-by-id.js
 k6 run scripts/post-products.js
 k6 run scripts/post-entry.js
 k6 run scripts/post-exit.js
+k6 run scripts/get-reports.js
+k6 run scripts/get-report-by-id.js
+
+# Execute each report type separately; this scenario is rate-limited to 1 generation/second.
+$env:PERF_REPORT_TYPE = "INVENTORY_OVERVIEW"
+k6 run scripts/post-reports.js
+$env:PERF_REPORT_TYPE = "MOVEMENT_HISTORY"
+k6 run scripts/post-reports.js
+$env:PERF_REPORT_TYPE = "LOW_STOCK"
+k6 run scripts/post-reports.js
 ```
 
 Para `POST /products`, use um ID exclusivo em cada repetição:
@@ -197,7 +219,11 @@ Cada execução deve registrar:
 O resultado bruto e o resumo devem indicar endpoint, execução, volume, nível
 de concorrência e duração. Não há thresholds configurados.
 O resumo k6 é configurado com `summaryTrendStats` para incluir média, mediana
-(p50), p95, p99 e máximo.
+(p50), p95, p99 e máximo. Cada requisição medida recebe uma tag `name` específica
+(por exemplo, `GET /products` ou `POST /reports`). As requisições de aquecimento
+`/health`, login e criação de dados de preparação usam `phase=setup`; analise
+as métricas da operação usando a tag `name`/`phase=measure`, sem misturar o
+tráfego de preparação com o endpoint sob avaliação.
 
 ## Limpeza segura
 
@@ -207,6 +233,10 @@ Após cada execução, informe o run ID usado pela preparação:
 cd backend/performance
 npx tsx scripts/cleanup-data.ts --run-id PERF_RUN_ID_AQUI
 ```
+
+A limpeza remove também os relatórios gerados pela conta ADMIN descartável da
+execução e, por último, a própria conta e suas sessões. A validação confere o
+ID, email gerado pelo run ID e papel ADMIN antes de apagar essa conta.
 
 A limpeza:
 

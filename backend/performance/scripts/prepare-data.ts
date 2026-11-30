@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "../../src/utils/password";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import {
   assertPerformanceDatabase,
@@ -23,6 +24,11 @@ const main = async (): Promise<void> => {
 
   const runId = randomUUID();
   const prefix = `PERF-${runId}-`;
+  const performancePassword = process.env.PERF_PASSWORD;
+  if (!performancePassword || performancePassword.length < 12 || performancePassword.length > 128) {
+    throw new Error("Set PERF_PASSWORD to a 12-128 character password before preparing performance data.");
+  }
+  const performanceEmail = `perf-${runId}@stockflow.invalid`;
   const registryPath = resolve(process.cwd(), "results", "performance-run.json");
 
   await mkdir(resolve(process.cwd(), "results"), { recursive: true });
@@ -49,6 +55,8 @@ const main = async (): Promise<void> => {
     products: [] as Array<{ id: string; sku: string; role: "query" | "movement" }>,
     queryIds: [] as string[],
     movementIds: [] as string[],
+    performanceUserId: "",
+    performanceEmail,
   };
 
   try {
@@ -58,6 +66,19 @@ const main = async (): Promise<void> => {
     `;
 
     assertPerformanceDatabase(currentDatabase[0]?.database_name);
+
+    const performanceUser = await prisma.user.create({
+      data: {
+        name: `StockFlow Performance ${runId.slice(0, 8)}`,
+        email: performanceEmail,
+        passwordHash: await hashPassword(performancePassword),
+        role: "ADMIN",
+        isActive: true,
+      },
+      select: { id: true },
+    });
+    registry.performanceUserId = performanceUser.id;
+    await writeFile(registryPath, JSON.stringify(registry, null, 2), "utf8");
 
     for (let index = 0; index < count; index += 1) {
       const role = index % 2 === 0 ? "query" : ("movement" as const);

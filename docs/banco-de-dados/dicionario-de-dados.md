@@ -1,63 +1,58 @@
 # Dicionário de Dados — StockFlow
 
-**Fonte:** `backend/prisma/schema.prisma` e migrations versionadas em
-`backend/prisma/migrations/`.
+**Fonte de verdade:** `backend/prisma/schema.prisma` e migrations em `backend/prisma/migrations/`.
 
-**SGBD:** PostgreSQL. **Schema:** `public`.
+**SGBD:** PostgreSQL. **Schema:** `public`. **Tipos temporais:** `TIMESTAMP(3)`. **Identificadores:** `UUID`.
 
-Este documento descreve o modelo relacional implementado. Os tipos abaixo
-refletem os tipos PostgreSQL criados pelas migrations atuais; `UUID` é gerado
-pela aplicação/Prisma, salvo indicação diferente. Campos `DateTime` usam
-`TIMESTAMP(3)` no schema atual.
+Este dicionário descreve os oito modelos persistidos após a inclusão do módulo de relatórios. `Json` do Prisma é armazenado como `JSONB` no PostgreSQL. Os campos opcionais admitem `NULL`; os demais são `NOT NULL`, salvo indicação em contrário.
 
-## 1. Visão geral das entidades
+## 1. Visão geral
 
-| Entidade/tabela | Finalidade | Chave primária |
+| Tabela/modelo | Finalidade | Chave primária |
 |---|---|---|
 | `User` | Usuários/funcionários, credenciais, perfil e idioma | `id` |
-| `Session` | Sessões autenticadas, validade e revogação | `id` |
+| `Session` | Sessões autenticadas, expiração e revogação | `id` |
 | `Category` | Classificação dos produtos | `id` |
-| `Product` | Cadastro de produtos e saldo atual | `id` |
+| `Product` | Cadastro do produto e saldo atual | `id` |
 | `StockMovement` | Histórico unificado de entradas e saídas | `id` |
-| `Supplier` | Cadastro de fornecedores | `id` |
+| `Supplier` | Dados dos fornecedores | `id` |
+| `Report` | Snapshot persistido de um relatório gerado | `id` |
+| `ReportStockMovement` | Tabela associativa entre relatórios e movimentações | (`reportId`, `movementId`) |
 
 ## 2. Dicionário por tabela
 
 ### 2.1 `User` — usuários/funcionários
 
-Armazena as pessoas que acessam o sistema. A senha nunca é armazenada em texto
-puro; `passwordHash` recebe o hash Argon2id produzido pela aplicação.
+Armazena pessoas que acessam o sistema. A senha não é armazenada em texto puro: `passwordHash` contém o hash Argon2id gerado pela aplicação.
 
 | Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
 |---|---|---:|---|---|
-| `id` | `UUID` | Não | Gerado pelo Prisma | PK; identificador do usuário |
+| `id` | `UUID` | Não | Gerado pelo Prisma | PK |
 | `name` | `TEXT` | Não | — | Nome da pessoa |
-| `email` | `TEXT` | Não | — | UNIQUE; e-mail de acesso |
-| `passwordHash` | `TEXT` | Não | — | Hash Argon2id da senha |
-| `role` | `UserRole` | Não | `OPERATOR` | Perfil: `ADMIN`, `MANAGER` ou `OPERATOR` |
-| `language` | `VARCHAR(5)` | Não | `en` | Preferência: `en` ou `pt-BR` |
-| `isActive` | `BOOLEAN` | Não | `true` | Indica se o usuário está ativo |
-| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Data/hora de criação |
-| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Data/hora da última atualização (`@updatedAt`) |
+| `email` | `TEXT` | Não | — | UNIQUE; email de acesso |
+| `passwordHash` | `TEXT` | Não | — | Hash Argon2id |
+| `role` | `UserRole` | Não | `OPERATOR` | `ADMIN`, `MANAGER` ou `OPERATOR` |
+| `language` | `VARCHAR(5)` | Não | `en` | Preferência `en` ou `pt-BR` |
+| `isActive` | `BOOLEAN` | Não | `true` | Situação do usuário |
+| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Criação |
+| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Última atualização (`@updatedAt`) |
 
 ### 2.2 `Session` — sessões
 
-Armazena sessões associadas a um usuário. O token original não é persistido;
-apenas seu hash é armazenado.
+Armazena sessões associadas a usuários. O token original não é persistido; somente seu hash.
 
 | Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
 |---|---|---:|---|---|
-| `id` | `UUID` | Não | Gerado pelo Prisma | PK; identificador da sessão |
-| `userId` | `UUID` | Não | — | FK → `User.id`; dono da sessão |
-| `tokenHash` | `TEXT` | Não | — | UNIQUE; hash do token da sessão |
-| `expiresAt` | `TIMESTAMP(3)` | Não | — | Data/hora de expiração |
-| `revokedAt` | `TIMESTAMP(3)` | Sim | `NULL` | Data/hora da revogação; nulo enquanto não revogada |
-| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Data/hora de criação |
+| `id` | `UUID` | Não | Gerado pelo Prisma | PK |
+| `userId` | `UUID` | Não | — | FK → `User.id` |
+| `tokenHash` | `TEXT` | Não | — | UNIQUE; hash do token |
+| `expiresAt` | `TIMESTAMP(3)` | Não | — | Expiração |
+| `revokedAt` | `TIMESTAMP(3)` | Sim | `NULL` | Momento de revogação |
+| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Criação |
 
 ### 2.3 `Category` — categorias
 
-Classifica produtos. A desativação é lógica, para preservar referências
-históricas.
+Classifica produtos. A desativação é lógica para preservar referências históricas.
 
 | Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
 |---|---|---:|---|---|
@@ -65,66 +60,93 @@ históricas.
 | `name` | `TEXT` | Não | — | UNIQUE; nome da categoria |
 | `description` | `TEXT` | Sim | `NULL` | Descrição opcional |
 | `isActive` | `BOOLEAN` | Não | `true` | Situação da categoria |
-| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Data/hora de criação |
-| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Data/hora da última atualização (`@updatedAt`) |
+| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Criação |
+| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Última atualização |
 
 ### 2.4 `Product` — produtos
 
-Mantém os dados de identificação, classificação, preço e saldo atual. O saldo
-deve ser alterado por movimentações, não por edição direta do cadastro.
+Mantém identificação, classificação, preço e saldo atual. Alterações de saldo ocorrem por movimentações.
 
 | Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
 |---|---|---:|---|---|
 | `id` | `UUID` | Não | Gerado pelo Prisma | PK |
-| `sku` | `TEXT` | Não | — | UNIQUE; código de identificação do produto |
-| `name` | `TEXT` | Não | — | Nome do produto |
-| `description` | `TEXT` | Sim | `NULL` | Descrição opcional |
-| `price` | `DECIMAL(12,2)` | Não | `0` | Preço unitário; CHECK `price >= 0` |
-| `quantity` | `INTEGER` | Não | `0` | Saldo atual em estoque |
-| `minStock` | `INTEGER` | Não | `0` | Limite mínimo de estoque |
-| `isActive` | `BOOLEAN` | Não | `true` | Situação do produto |
-| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Data/hora de criação |
-| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Data/hora da última atualização (`@updatedAt`) |
-| `categoryId` | `UUID` | Sim | `NULL` | FK → `Category.id`; categoria do produto |
+| `sku` | `TEXT` | Não | — | UNIQUE; código do produto |
+| `name` | `TEXT` | Não | — | Nome |
+| `description` | `TEXT` | Sim | `NULL` | Descrição |
+| `price` | `DECIMAL(12,2)` | Não | `0` | Preço; CHECK `price >= 0` |
+| `quantity` | `INTEGER` | Não | `0` | Saldo atual |
+| `minStock` | `INTEGER` | Não | `0` | Limite mínimo |
+| `isActive` | `BOOLEAN` | Não | `true` | Situação |
+| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Criação |
+| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Última atualização |
+| `categoryId` | `UUID` | Sim | `NULL` | FK → `Category.id` |
 | `unit` | `TEXT` | Não | `UN` | Unidade de medida |
-| `location` | `TEXT` | Sim | `NULL` | Localização física opcional |
+| `location` | `TEXT` | Sim | `NULL` | Localização física |
 
 ### 2.5 `StockMovement` — movimentações de estoque
 
-Registra entradas e saídas em uma única tabela. O campo `type` determina o tipo
-da movimentação. Atualização do saldo e criação do histórico são executadas na
-mesma transação de banco.
+Registra entradas e saídas na mesma tabela. `type` identifica a operação. Saldo e histórico são atualizados na mesma transação.
 
 | Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
 |---|---|---:|---|---|
 | `id` | `UUID` | Não | Gerado pelo Prisma | PK |
-| `productId` | `UUID` | Não | — | FK → `Product.id`; produto movimentado |
-| `performedById` | `UUID` | Sim | `NULL` | FK → `User.id`; usuário responsável, quando associado |
+| `productId` | `UUID` | Não | — | FK → `Product.id` |
+| `performedById` | `UUID` | Sim | `NULL` | FK → `User.id`; responsável |
 | `type` | `StockMovementType` | Não | — | `ENTRY` ou `EXIT` |
-| `quantity` | `INTEGER` | Não | — | Quantidade movimentada; CHECK `quantity > 0` |
-| `supplierId` | `UUID` | Sim | `NULL` | FK → `Supplier.id`; fornecedor, quando aplicável |
-| `unitCost` | `DECIMAL(12,2)` | Sim | `NULL` | Custo unitário opcional; CHECK nulo ou `>= 0` |
-| `recipient` | `TEXT` | Sim | `NULL` | Destinatário associado à saída |
-| `notes` | `TEXT` | Sim | `NULL` | Observações opcionais |
+| `quantity` | `INTEGER` | Não | — | Quantidade positiva; CHECK `quantity > 0` |
+| `supplierId` | `UUID` | Sim | `NULL` | FK → `Supplier.id` |
+| `unitCost` | `DECIMAL(12,2)` | Sim | `NULL` | Custo unitário; CHECK nulo ou `>= 0` |
+| `recipient` | `TEXT` | Sim | `NULL` | Destinatário, quando aplicável |
+| `notes` | `TEXT` | Sim | `NULL` | Observações |
 | `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Data/hora da movimentação |
 
 ### 2.6 `Supplier` — fornecedores
 
-Armazena os dados de contato dos fornecedores. A desativação é lógica, mantendo
-a possibilidade de consultar movimentações antigas.
+Armazena os dados dos fornecedores. A desativação é lógica para preservar o histórico.
 
 | Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
 |---|---|---:|---|---|
 | `id` | `UUID` | Não | Gerado pelo Prisma | PK |
-| `name` | `TEXT` | Não | — | Nome do fornecedor |
-| `taxId` | `TEXT` | Sim | `NULL` | UNIQUE quando informado; identificador fiscal |
-| `email` | `TEXT` | Sim | `NULL` | E-mail de contato |
-| `phone` | `TEXT` | Sim | `NULL` | Telefone de contato |
+| `name` | `TEXT` | Não | — | Nome |
+| `taxId` | `TEXT` | Sim | `NULL` | UNIQUE quando informado |
+| `email` | `TEXT` | Sim | `NULL` | Email de contato |
+| `phone` | `TEXT` | Sim | `NULL` | Telefone |
 | `address` | `TEXT` | Sim | `NULL` | Endereço |
 | `notes` | `TEXT` | Sim | `NULL` | Observações |
-| `isActive` | `BOOLEAN` | Não | `true` | Situação do fornecedor |
-| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Data/hora de criação |
-| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Data/hora da última atualização (`@updatedAt`) |
+| `isActive` | `BOOLEAN` | Não | `true` | Situação |
+| `createdAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Criação |
+| `updatedAt` | `TIMESTAMP(3)` | Não | Gerenciado pelo Prisma | Última atualização |
+
+### 2.7 `Report` — relatórios persistidos
+
+Armazena um snapshot do relatório gerado. `details` conserva os dados exibidos no momento da geração, mesmo que o inventário mude depois. `generatedById` é opcional para preservar o relatório caso o usuário relacionado deixe de existir.
+
+| Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
+|---|---|---:|---|---|
+| `id` | `UUID` | Não | Gerado pelo Prisma | PK |
+| `type` | `ReportType` | Não | — | `INVENTORY_OVERVIEW`, `MOVEMENT_HISTORY` ou `LOW_STOCK` |
+| `generatedAt` | `TIMESTAMP(3)` | Não | `CURRENT_TIMESTAMP` | Data/hora de geração |
+| `details` | `JSONB` | Não | — | Snapshot: filtros, resumo e linhas do relatório conforme o tipo |
+| `generatedById` | `UUID` | Sim | `NULL` | FK → `User.id`; gerador; `ON DELETE SET NULL` |
+
+**Conteúdo de `details` por tipo:**
+
+- `INVENTORY_OVERVIEW`: resumo de produtos ativos, unidades totais, produtos com estoque baixo/zerado e lista de produtos com preço, categoria, saldo, mínimo, unidade e situação.
+- `LOW_STOCK`: totais de produtos abaixo do mínimo e zerados; lista de produtos baixos e lista separada de produtos sem estoque.
+- `MOVEMENT_HISTORY`: filtros de período/produto/tipo, resumo de entradas e saídas e até 1.000 movimentações detalhadas. O resumo informa a quantidade total e se a lista foi truncada.
+
+Os filtros de data usam `YYYY-MM-DD`; quando não informados, a API considera os 30 dias mais recentes até a data atual. A API valida datas e rejeita intervalo invertido. O histórico é ordenado da movimentação mais recente para a mais antiga.
+
+### 2.8 `ReportStockMovement` — associação relatório/movimentação
+
+Tabela associativa que registra quais movimentações compõem um relatório do tipo `MOVEMENT_HISTORY`. A chave primária composta impede duplicar a mesma associação.
+
+| Campo | Tipo PostgreSQL | Nulo? | Default | Chave/regra/descrição |
+|---|---|---:|---|---|
+| `reportId` | `UUID` | Não | — | PK composta; FK → `Report.id`; `ON DELETE CASCADE` |
+| `movementId` | `UUID` | Não | — | PK composta; FK → `StockMovement.id`; `ON DELETE RESTRICT` |
+
+Relatórios de inventário e de estoque baixo não criam vínculos nessa tabela, pois são snapshots do estado dos produtos, não listas de movimentações.
 
 ## 3. Tipos enumerados
 
@@ -132,9 +154,9 @@ a possibilidade de consultar movimentações antigas.
 
 | Valor | Significado |
 |---|---|
-| `ADMIN` | Administrador; pode administrar usuários |
-| `MANAGER` | Gestor; pode manter produtos, categorias e fornecedores |
-| `OPERATOR` | Operador; executa as operações operacionais permitidas |
+| `ADMIN` | Administrador; administra usuários e possui acesso gerencial |
+| `MANAGER` | Gestor; mantém cadastros e gera relatórios |
+| `OPERATOR` | Operador; executa operações operacionais permitidas; não gera relatórios |
 
 ### `StockMovementType`
 
@@ -143,79 +165,85 @@ a possibilidade de consultar movimentações antigas.
 | `ENTRY` | Aumenta `Product.quantity` |
 | `EXIT` | Diminui `Product.quantity`, sem permitir saldo negativo |
 
+### `ReportType`
+
+| Valor | Conteúdo |
+|---|---|
+| `INVENTORY_OVERVIEW` | Posição atual do inventário |
+| `MOVEMENT_HISTORY` | Histórico filtrável de entradas/saídas |
+| `LOW_STOCK` | Produtos abaixo do mínimo e sem estoque |
+
 ## 4. Relacionamentos e integridade referencial
 
 | Origem | Cardinalidade | Destino | Regra |
 |---|---|---|---|
-| `Session.userId` | N:1 obrigatório | `User.id` | Uma sessão pertence a um usuário; um usuário pode possuir várias sessões |
-| `Product.categoryId` | N:1 opcional | `Category.id` | Um produto pode não ter categoria; uma categoria pode classificar vários produtos |
-| `StockMovement.productId` | N:1 obrigatório | `Product.id` | Cada movimentação pertence a um produto |
-| `StockMovement.performedById` | N:1 opcional | `User.id` | Uma movimentação pode registrar o usuário responsável |
-| `StockMovement.supplierId` | N:1 opcional | `Supplier.id` | Uma movimentação pode referenciar um fornecedor |
+| `Session.userId` | N:1 obrigatório | `User.id` | Uma sessão pertence a um usuário |
+| `Product.categoryId` | N:1 opcional | `Category.id` | Um produto pode não ter categoria |
+| `StockMovement.productId` | N:1 obrigatório | `Product.id` | Cada movimento pertence a um produto |
+| `StockMovement.performedById` | N:1 opcional | `User.id` | Responsável opcional |
+| `StockMovement.supplierId` | N:1 opcional | `Supplier.id` | Fornecedor opcional |
+| `Report.generatedById` | N:1 opcional | `User.id` | Um relatório pode não ter gerador associado |
+| `ReportStockMovement.reportId` | N:1 obrigatório | `Report.id` | Cada associação pertence a um relatório |
+| `ReportStockMovement.movementId` | N:1 obrigatório | `StockMovement.id` | Cada associação referencia uma movimentação |
 
-As migrations definem as FKs com `ON DELETE RESTRICT` e `ON UPDATE CASCADE`.
-Isso impede apagar fisicamente registros referenciados e favorece a
-preservação do histórico. O sistema usa desativação lógica para entidades de
-cadastro quando aplicável.
+A relação entre `Report` e `StockMovement` é N:N por meio de `ReportStockMovement`. As migrations definem FKs com `ON UPDATE CASCADE`; exclusão de relatório remove suas associações (`CASCADE`), exclusão de movimentação referenciada é restringida (`RESTRICT`) e exclusão de usuário gerador preserva o relatório (`SET NULL`).
 
-## 5. Índices e restrições adicionais
+## 5. Índices, restrições e unicidade
 
-| Tabela | Índice/restrição | Colunas | Finalidade |
+| Tabela | Tipo | Colunas/expressão | Finalidade |
 |---|---|---|---|
 | `User` | PK | `id` | Identificação única |
-| `User` | UNIQUE | `email` | Impedir e-mails repetidos |
+| `User` | UNIQUE | `email` | Email exclusivo |
 | `Session` | PK | `id` | Identificação única |
-| `Session` | UNIQUE | `tokenHash` | Impedir hashes de sessão repetidos |
-| `Session` | INDEX | `userId` | Localizar sessões de um usuário |
-| `Session` | INDEX | `expiresAt` | Apoiar consultas por expiração |
+| `Session` | UNIQUE | `tokenHash` | Hash de sessão exclusivo |
+| `Session` | INDEX | `userId` | Consultas por usuário |
+| `Session` | INDEX | `expiresAt` | Consultas por expiração |
 | `Category` | PK | `id` | Identificação única |
-| `Category` | UNIQUE | `name` | Impedir categorias com o mesmo nome |
+| `Category` | UNIQUE | `name` | Nome exclusivo |
 | `Product` | PK | `id` | Identificação única |
-| `Product` | UNIQUE | `sku` | Impedir SKU repetido |
-| `Product` | INDEX | `categoryId` | Consultar produtos por categoria |
-| `Product` | INDEX | `isActive`, `name` | Apoiar listagem por situação/nome |
-| `Product` | CHECK | `price >= 0` | Impedir preço negativo |
+| `Product` | UNIQUE | `sku` | SKU exclusivo |
+| `Product` | INDEX | `categoryId` | Consulta por categoria |
+| `Product` | INDEX | `isActive`, `name` | Lista por situação/nome |
+| `Product` | CHECK | `price >= 0` | Impede preço negativo |
 | `StockMovement` | PK | `id` | Identificação única |
-| `StockMovement` | INDEX | `productId`, `createdAt` | Consultar histórico por produto e data |
-| `StockMovement` | INDEX | `performedById` | Consultar movimentações por responsável |
-| `StockMovement` | INDEX | `supplierId` | Consultar movimentações por fornecedor |
-| `StockMovement` | INDEX | `type`, `createdAt` | Consultar movimentações por tipo e data |
-| `StockMovement` | CHECK | `quantity > 0` | Impedir quantidades nulas/negativas |
-| `StockMovement` | CHECK | `unitCost IS NULL OR unitCost >= 0` | Impedir custo unitário negativo |
+| `StockMovement` | INDEX | `productId`, `createdAt` | Histórico por produto/data |
+| `StockMovement` | INDEX | `performedById` | Consulta por responsável |
+| `StockMovement` | INDEX | `supplierId` | Consulta por fornecedor |
+| `StockMovement` | INDEX | `type`, `createdAt` | Consulta por tipo/data |
+| `StockMovement` | CHECK | `quantity > 0` | Impede quantidade não positiva |
+| `StockMovement` | CHECK | `unitCost IS NULL OR unitCost >= 0` | Impede custo negativo |
 | `Supplier` | PK | `id` | Identificação única |
-| `Supplier` | UNIQUE | `taxId` | Impedir identificador fiscal repetido quando preenchido |
-| `Supplier` | INDEX | `name` | Apoiar busca por nome |
-| `Supplier` | INDEX | `isActive`, `name` | Apoiar listagem por situação/nome |
+| `Supplier` | UNIQUE | `taxId` | Identificador fiscal exclusivo quando preenchido |
+| `Supplier` | INDEX | `name` | Busca por nome |
+| `Supplier` | INDEX | `isActive`, `name` | Lista por situação/nome |
+| `Report` | PK | `id` | Identificação única |
+| `Report` | INDEX | `type`, `generatedAt` | Histórico por tipo/data |
+| `Report` | INDEX | `generatedById` | Consulta por usuário gerador |
+| `ReportStockMovement` | PK composta | `reportId`, `movementId` | Impede associação duplicada |
+| `ReportStockMovement` | INDEX | `movementId` | Consulta de relatórios por movimentação |
 
 ## 6. Regras de negócio relacionadas ao modelo
 
-1. `sku` de produto é obrigatório e único.
-2. `Product.quantity` representa o saldo atual e deve ser alterado por
-   movimentações.
-3. `StockMovement.quantity` deve ser positivo.
-4. `ENTRY` acrescenta unidades ao saldo; `EXIT` subtrai unidades.
-5. Uma saída não pode fazer o saldo ficar negativo.
-6. Atualização do saldo e registro de `StockMovement` pertencem à mesma
-   transação.
-7. O perfil do usuário determina as permissões de manutenção dos cadastros.
-8. Senhas são armazenadas como hash Argon2id; tokens de sessão são armazenados
-   como hash, não em formato original.
+1. O SKU é obrigatório e único.
+2. O saldo do produto é alterado por movimentações, não por edição direta do cadastro.
+3. A quantidade de uma movimentação deve ser positiva.
+4. `ENTRY` aumenta e `EXIT` diminui o saldo.
+5. Uma saída não pode deixar o saldo negativo.
+6. Atualização do saldo e criação do histórico pertencem à mesma transação.
+7. Senhas e tokens são armazenados como hashes, não em texto puro.
+8. Apenas `ADMIN` e `MANAGER` podem acessar a API de relatórios; `OPERATOR` não recebe a opção na interface e não é autorizado pela rota.
+9. Cada relatório gerado é persistido como snapshot em `Report.details`.
+10. O histórico de movimentações associa os movimentos incluídos por `ReportStockMovement`; os outros tipos de relatório não geram associações nessa tabela.
 
 ## 7. Decisões de modelagem
 
-- Entradas e saídas compartilham `StockMovement`, diferenciadas por
-  `StockMovementType`; não existem tabelas separadas `Entry` e `Exit`.
-- Usuários/funcionários são representados por `User`, que combina identidade,
-  credenciais e perfil de acesso. Não existe tabela `Employee` separada.
-- Dashboard e indicadores são calculados a partir dos produtos e movimentações;
-  não há tabela `Report` no schema atual. A tela de Relatórios permanece
-  incompleta e precisa de escopo definido antes de implementar novos objetos.
-- `Session` é separada de `User` para permitir múltiplas sessões, expiração e
-  revogação sem armazenar o token de autenticação em texto puro.
+- Entradas e saídas compartilham `StockMovement`, diferenciadas pelo enum `StockMovementType`; não existem tabelas separadas `Entry` e `Exit`.
+- Usuários/funcionários são representados por `User`, que combina identidade, credenciais e perfil; não existe uma tabela `Employee` separada.
+- Relatórios persistidos usam `Report` com `details JSONB` para preservar o conteúdo gerado no momento da solicitação.
+- `ReportStockMovement` materializa a relação N:N entre relatórios de histórico e movimentações, com chave primária composta.
+- O arquivo CSV é exportado pela interface a partir dos detalhes carregados; o banco persiste o snapshot JSON e não um arquivo CSV.
+- `Session` é separada de `User` para permitir múltiplas sessões, expiração e revogação.
 
-## 8. Como manter o documento
+## 8. Manutenção do documento
 
-Ao alterar `backend/prisma/schema.prisma` ou uma migration, revisar este
-arquivo. O schema e as migrations são a fonte técnica de verdade; este
-Dicionário de Dados é o artefato descritivo para a entrega acadêmica e não
-substitui o banco nem as migrations.
+Ao alterar `backend/prisma/schema.prisma` ou uma migration, revisar este dicionário, os diagramas de classes e o ER. O schema e as migrations são a fonte técnica de verdade; este documento é a descrição acadêmica do modelo implementado.

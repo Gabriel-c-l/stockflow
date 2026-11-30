@@ -12,6 +12,8 @@ import {
 type Registry = {
   runId: string;
   prefix: string;
+  performanceUserId: string;
+  performanceEmail: string;
   products: Array<{ id: string; sku: string; role: "query" | "movement" }>;
 };
 
@@ -31,7 +33,12 @@ const main = async (): Promise<void> => {
   }
 
   const expectedPrefix = `PERF-${runId}-`;
-  if (registry.prefix !== expectedPrefix || registry.products.length === 0) {
+  if (
+    registry.prefix !== expectedPrefix ||
+    !registry.performanceUserId ||
+    registry.performanceEmail !== `perf-${runId}@stockflow.invalid` ||
+    !Array.isArray(registry.products)
+  ) {
     throw new Error("The performance registry failed the safety validation.");
   }
 
@@ -54,6 +61,18 @@ const main = async (): Promise<void> => {
     assertPerformanceDatabase(currentDatabase[0]?.database_name);
 
     await prisma.$transaction(async (transaction) => {
+      const performanceUser = await transaction.user.findUnique({
+        where: { id: registry.performanceUserId },
+        select: { id: true, email: true, role: true },
+      });
+      if (
+        !performanceUser ||
+        performanceUser.email !== registry.performanceEmail ||
+        performanceUser.role !== "ADMIN"
+      ) {
+        throw new Error("The dedicated performance user failed cleanup validation.");
+      }
+
       const registered = await transaction.product.findMany({
         where: { id: { in: productIds } },
         select: { id: true, sku: true },
@@ -69,8 +88,16 @@ const main = async (): Promise<void> => {
       });
       const executionProductIds = executionProducts.map((product) => product.id);
 
+      await transaction.report.deleteMany({
+        where: { generatedById: registry.performanceUserId },
+      });
+
       await transaction.stockMovement.deleteMany({
         where: { productId: { in: executionProductIds } },
+      });
+
+      await transaction.session.deleteMany({
+        where: { userId: registry.performanceUserId },
       });
 
       await transaction.product.deleteMany({
@@ -79,6 +106,8 @@ const main = async (): Promise<void> => {
           sku: { startsWith: expectedPrefix },
         },
       });
+
+      await transaction.user.delete({ where: { id: registry.performanceUserId } });
     });
 
     await unlink(registryPath);

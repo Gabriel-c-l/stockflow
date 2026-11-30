@@ -1,7 +1,13 @@
 @startuml
-title StockFlow - Diagrama Entidade-Relacionamento
+title StockFlow - Diagrama Entidade-Relacionamento (PostgreSQL)
 hide circle
 skinparam linetype ortho
+skinparam entity {
+  BackgroundColor White
+  BorderColor #526A86
+  HeaderBackgroundColor #17365D
+  HeaderFontColor White
+}
 
 entity "User" as User {
   * id : UUID <<PK>>
@@ -81,11 +87,40 @@ entity "Supplier" as Supplier {
   * updatedAt : TIMESTAMP(3)
 }
 
+entity "Report" as Report {
+  * id : UUID <<PK>>
+  --
+  * type : ReportType
+  * generatedAt : TIMESTAMP(3)
+  * details : JSONB
+  generatedById : UUID <<FK, NULL>>
+}
+
+entity "ReportStockMovement" as ReportMovement {
+  * reportId : UUID <<PK, FK>>
+  * movementId : UUID <<PK, FK>>
+}
+
 User ||--o{ Session : possui
 Category o|--o{ Product : classifica
 Product ||--o{ Movement : registra
 User o|--o{ Movement : realiza
 Supplier o|--o{ Movement : fornece
+User o|--o{ Report : gera
+Report ||--o{ ReportMovement : associa
+Movement ||--o{ ReportMovement : incluida_em
+
+note bottom of Report
+  details é um snapshot JSONB.
+  Relatórios de inventário e estoque baixo
+  não precisam de links para movimentações.
+end note
+
+note bottom of ReportMovement
+  PK composta: reportId + movementId.
+  Associa as movimentações incluídas
+  no relatório MOVEMENT_HISTORY.
+end note
 
 note bottom of Movement
   type = ENTRY ou EXIT.

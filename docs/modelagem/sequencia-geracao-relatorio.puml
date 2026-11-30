@@ -1,0 +1,69 @@
+\
+@startuml
+title StockFlow - Sequência de Geração e Consulta de Relatório
+autonumber
+actor "Administrador/Gestor" as User
+participant "Frontend / ReportsPage" as UI
+participant "API /reports" as Route
+participant "ReportController" as Controller
+participant "ReportService" as Service
+participant "Prisma / PostgreSQL" as DB
+
+User -> UI: Selecionar tipo e filtros
+UI -> Route: POST /reports
+Route -> Route: authenticate + authorize(ADMIN, MANAGER)
+
+alt Sem sessão ou perfil não autorizado
+  Route --> UI: HTTP 401/403
+  UI --> User: Exibir acesso negado
+else Autorizado
+  Route -> Controller: create(request, response)
+  Controller -> Controller: validar payload com Zod
+  alt Dados inválidos
+    Controller --> UI: HTTP 400
+    UI --> User: Exibir erro de validação
+  else Payload válido
+    Controller -> Service: generateReport(input, userId)
+    Service -> DB: BEGIN TRANSACTION
+    alt INVENTORY_OVERVIEW
+      Service -> DB: Consultar produtos ativos e categorias
+      DB --> Service: Produtos e saldos
+      Service -> Service: Montar resumo e linhas do snapshot
+    else LOW_STOCK
+      Service -> DB: Consultar produtos abaixo do mínimo e zerados
+      DB --> Service: Produtos filtrados
+      Service -> Service: Montar resumo e linhas do snapshot
+    else MOVEMENT_HISTORY
+      Service -> DB: Consultar movimentações pelos filtros
+      DB --> Service: Até 1.000 movimentações e contagem total
+      Service -> Service: Montar filtros, resumo e detalhes
+    end
+    Service -> DB: INSERT Report (type, details, generatedById)
+    opt MOVEMENT_HISTORY com movimentações
+      Service -> DB: INSERT ReportStockMovement (reportId, movementId)
+    end
+    Service -> DB: COMMIT
+    DB --> Service: Relatório persistido
+    Service --> Controller: Report + contagem de vínculos
+    Controller --> UI: HTTP 201 + resumo
+    UI --> User: Abrir relatório gerado
+  end
+end
+
+opt Consultar relatório salvo
+  User -> UI: Selecionar relatório do histórico
+  UI -> Route: GET /reports/:id
+  Route -> Controller: getById
+  Controller -> Service: getReportById(id)
+  Service -> DB: SELECT Report + gerador + movimentos vinculados
+  DB --> Service: Snapshot persistido
+  Service --> UI: Detalhes do relatório
+  UI --> User: Exibir relatório
+end
+
+opt Exportar CSV
+  User -> UI: Exportar CSV
+  UI -> UI: Serializar dados do snapshot
+  UI --> User: Baixar arquivo CSV
+end
+@enduml
