@@ -138,3 +138,129 @@
   .stock-movement-form { grid-template-columns: 1fr; }
   .stock-movement-form .category-form-field:last-child { grid-column: auto; }
 }
+
+/* Searchable product picker used only inside the New Stock Movement modal. */
+.stock-product-picker { position: relative; width: 100%; min-width: 0; }
+.stock-product-picker-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #d8e0ea;
+  border-radius: 8px;
+  color: #7c899b;
+  background: #fff;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.stock-product-picker-input-wrap:focus-within,
+.stock-product-picker-input-wrap.is-open {
+  border-color: #6795e5;
+  box-shadow: 0 0 0 3px #3977df17;
+}
+.stock-product-picker-input-wrap > svg { flex: 0 0 auto; }
+.stock-product-picker-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  color: #344054;
+  background: transparent !important;
+  font: inherit;
+  font-size: calc(10px * var(--sf-text-scale, 1));
+}
+.stock-product-picker-input-wrap input::placeholder { color: #98a4b4; }
+.stock-product-picker-count {
+  flex: 0 0 auto;
+  min-width: 24px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: #66758a;
+  background: #f0f3f7;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 650;
+}
+.stock-product-picker-options {
+  position: absolute;
+  z-index: 90;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 270px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid #dce3ec;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 14px 34px #17203324;
+}
+.stock-product-picker-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  color: #344054;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.stock-product-picker-option:hover,
+.stock-product-picker-option.is-active { background: #edf4ff; }
+.stock-product-option-main { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.stock-product-option-main strong {
+  overflow: hidden;
+  color: #263449;
+  font-size: 11px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stock-product-option-main small { color: #8995a6; font-size: 10px; font-weight: 500; }
+.stock-product-option-stock {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border-radius: 5px;
+  color: #52647b;
+  background: #f2f5f9;
+  font-size: 10px;
+  font-weight: 600;
+}
+.stock-product-picker-empty,
+.stock-product-picker-hint {
+  padding: 11px 10px;
+  color: #8793a4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.stock-product-picker-hint { border-top: 1px solid #edf0f4; }
+.stock-product-selected-hint { color: #8793a4; }
+html[data-theme="dark"] .stock-product-picker-input-wrap {
+  border-color: #46546a;
+  color: #b7c3d3;
+  background: #263448;
+}
+html[data-theme="dark"] .stock-product-picker-input-wrap input { color: #e4ebf5; }
+html[data-theme="dark"] .stock-product-picker-count { color: #d1dbea; background: #34445b; }
+html[data-theme="dark"] .stock-product-picker-options {
+  border-color: #46546a;
+  background: #1e2a3a;
+  box-shadow: 0 14px 34px #0006;
+}
+html[data-theme="dark"] .stock-product-picker-option { color: #e4ebf5; }
+html[data-theme="dark"] .stock-product-picker-option:hover,
+html[data-theme="dark"] .stock-product-picker-option.is-active { background: #304766; }
+html[data-theme="dark"] .stock-product-option-main strong { color: #e4ebf5; }
+html[data-theme="dark"] .stock-product-option-main small,
+html[data-theme="dark"] .stock-product-picker-empty,
+html[data-theme="dark"] .stock-product-picker-hint,
+html[data-theme="dark"] .stock-product-selected-hint { color: #aebbd0; }
+html[data-theme="dark"] .stock-product-option-stock { color: #d2deef; background: #34445b; }
+html[data-theme="dark"] .stock-product-picker-hint { border-color: #34445b; }
