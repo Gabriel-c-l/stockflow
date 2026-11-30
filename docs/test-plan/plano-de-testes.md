@@ -2,8 +2,8 @@
 
 **Unidade curricular:** Garantia e Qualidade de Software (GQS) — UNISUL
 **Projeto:** StockFlow — Sistema de Gestão de Estoque
-**Versão de referência do repositório recebido:** commit `408edc6` (`main`)
-**Data da última evidência local fornecida:** 27/11/2026
+**Versão de referência:** versão local validada em 30/11/2026 após a implementação do módulo Reports; confirmar o SHA no Git antes da entrega.
+**Data da última evidência local fornecida:** 30/11/2026
 
 ## 1. Objetivo
 
@@ -67,7 +67,7 @@ deve ser confirmada com o professor, sem inventar histórico de produção.
 
 ### 2.2 Fora do escopo implementado ou ainda pendente
 
-- módulo funcional de relatórios: a rota/tela `/reports` é somente placeholder;
+- testes formais de usabilidade e execução de carga com k6 ainda não possuem relatório final;
 - testes de carga, estresse e escalabilidade efetivamente executados;
 - validação formal de usabilidade com participantes;
 - testes end-to-end em navegador cobrindo todos os fluxos do frontend;
@@ -98,7 +98,7 @@ Tecnologias principais:
 
 ### 3.1 Modelo relacional
 
-O schema Prisma possui seis modelos:
+O schema Prisma possui oito modelos:
 
 | Modelo | Responsabilidade |
 |---|---|
@@ -108,6 +108,8 @@ O schema Prisma possui seis modelos:
 | `Product` | Cadastro, preço, saldo, estoque mínimo, unidade e localização |
 | `StockMovement` | Histórico unificado de entradas e saídas |
 | `Supplier` | Cadastro de fornecedor e vínculo com movimentações |
+| `Report` | Snapshot persistido do relatório gerado (`details JSONB`) |
+| `ReportStockMovement` | Associação N:N entre relatórios de histórico e movimentações |
 
 Entradas e saídas são diferenciadas por `StockMovementType` (`ENTRY`/`EXIT`),
 não por tabelas separadas. `StockMovement` pode relacionar produto, fornecedor,
@@ -121,20 +123,18 @@ usuário responsável, custo unitário e destinatário.
 | Entradas | `StockMovement` com `type=ENTRY`, produto, quantidade, data, fornecedor e custo unitário opcional | Implementado |
 | Saídas | `StockMovement` com `type=EXIT`, produto, quantidade, data e destinatário | Implementado |
 | Funcionários | Representados por `User`, com nome, perfil/cargo, email/login e senha armazenada como hash | Implementado como usuário; confirmar com o professor se requer tabela `Employee` separada |
-| Relatórios | Dashboard contém indicadores e agregações; tela `/reports` permanece placeholder, sem módulo dedicado de relatórios | Parcial / pendente |
+| Relatórios | `Report` persiste snapshots de inventário, histórico de movimentações e estoque baixo; `ReportStockMovement` associa os movimentos dos relatórios de histórico | Implementado |
 
-A existência de indicadores no dashboard não deve ser apresentada como um
-módulo completo de relatórios. Essa distinção deve ser preservada na
-apresentação e no relatório acadêmico.
+Os relatórios são uma funcionalidade independente do dashboard. A interface permite gerar, listar, abrir e exportar CSV dos snapshots persistidos.
 
 ## 4. Estratégia de testes
 
 ### 4.1 Testes unitários
 
 Testam services, repositories, controllers, validações e regras isoladas, com
-mocks para dependências externas quando adequado. A ampliação inclui cobertura
-direta do `auth.repository` e do `dashboard.controller`, acrescentada nesta
-revisão e pendente de execução na máquina de desenvolvimento.
+mocks para dependências externas quando adequado. A suíte atual inclui testes
+para `report.service`, `report.controller`, tipos de relatório e os demais
+módulos. Na execução local de 30/11/2026, todos os 288 testes em 34 arquivos passaram.
 
 ### 4.2 Testes de integração
 
@@ -146,16 +146,13 @@ categorias, fornecedores e movimentações.
 
 Executam o servidor compilado como processo independente e realizam
 requisições HTTP reais. A suíte atual valida health check, cadastro e consulta
-de produto, entrada, saída, saldo, rejeição de saída insuficiente, histórico e
-saídas concorrentes.
+de produto, entrada, saída, saldo, rejeição de saída insuficiente, histórico,
+geração e persistência de relatório de inventário, histórico de movimentações
+associado aos registros e saídas concorrentes. Os 15 testes de sistema passaram na execução local de 30/11/2026.
 
 ### 4.4 Testes frontend
 
-O frontend possui testes Vitest para `cn` e internacionalização. O CI deve
-executar typecheck, testes e build em job próprio. Ainda é necessário ampliar os
-testes de componentes e fluxos críticos, preferencialmente com ambiente de
-DOM e testes de interação, antes de incorporar sua cobertura ao Quality Gate
-SonarCloud do backend.
+O frontend possui cinco arquivos de testes Vitest: `cn`, `date-value`, `i18n`, `permissions` e `reports-utils`. Na execução local de 30/11/2026, os 21 testes passaram. O CI executa typecheck, testes e build em job próprio. Ainda é necessário ampliar os testes de componentes e fluxos críticos, preferencialmente com ambiente de DOM e testes de interação, antes de incorporar sua cobertura ao Quality Gate SonarCloud do backend.
 
 ### 4.5 Testes de regressão
 
@@ -167,13 +164,9 @@ para `main`.
 
 ### 4.6 Desempenho e escalabilidade
 
-Existem cenários k6 para `GET /products`, `GET /products/:id`, `POST /products`
-e `POST /stock-movements` (entrada e saída). A documentação exige banco local
-isolado `stockflow_perf`, massa sintética registrada por execução e limpeza
-restrita aos IDs da execução. Os testes ainda não foram executados; não há
-resultados ou limites de aprovação disponíveis.
+Os cenários configurados incluem `GET /products`, `GET /products/:id`, `POST /products`, `POST /stock-movements` (entrada e saída), `GET /reports`, `GET /reports/:id` e `POST /reports`. A execução de `GET /products` foi realizada no banco isolado `stockflow_perf`, com 100 produtos sintéticos e níveis de concorrência de 1, 5, 10, 25 e 50 VUs. A execução durou 6min30,9s e registrou 104.805 requisições, 104.775 checks aprovados (100%), throughput de 268,12 req/s, média de 60,38 ms, p50 de 31,93 ms, p95 de 174,56 ms, p99 de 230,65 ms e máximo de 815,95 ms. O resumo está salvo em `docs/test-plan/evidencias/get-products-execution-1-summary.json`. Foi realizada uma única execução desse cenário; os demais cenários e repetições ainda estão pendentes. Não há thresholds quantitativos de aprovação configurados, portanto os resultados descrevem a medição observada e não uma certificação de escalabilidade.
 
-Antes da execução, definir com o professor ou registrar como hipótese técnica:
+Antes da execução dos cenários restantes, definir com o professor ou registrar como hipótese técnica:
 
 - número de produtos e movimentações em cada volume;
 - níveis de VUs e duração de cada etapa;
@@ -187,9 +180,11 @@ específica, não throughput nem capacidade de escalabilidade.
 
 ### 4.7 Prototipação e usabilidade
 
-O ZIP não contém link, arquivo ou evidência versionada de protótipo Figma. Isso
-não prova que o protótipo não exista fora do repositório; a existência e o link
-precisam ser confirmados. Também não há relatório de testes de usabilidade.
+O desenvolvedor confirmou que o protótipo Figma existe. O link do protótipo
+deve ser inserido no repositório/documentação para rastreabilidade acadêmica.
+Ainda não foi apresentado relatório de teste formal de usabilidade com
+participantes; a conferência manual do desenvolvedor não substitui essa
+evidência.
 
 A avaliação deve propor tarefas representativas (cadastrar produto, consultar
 estoque, registrar entrada, registrar saída e consultar histórico) e registrar
@@ -230,31 +225,45 @@ produção.
 | SonarQube Cloud | Análise estática, cobertura importada, duplicação e Quality Gate |
 | GitHub Issues | Registro e acompanhamento de defeitos e tarefas |
 
-## 7. Evidências de execução disponíveis
+## 7. Responsabilidades e rastreabilidade dos testes
+
+O StockFlow foi desenvolvido individualmente. Gabriel Corrêa Lopes foi responsável pelo desenvolvimento, testes, garantia da qualidade, integração contínua e documentação do projeto.
+
+| Responsável | Funcionalidade/entrega | Arquivos de testes unitários relacionados |
+|---|---|---|
+| Gabriel Corrêa Lopes | Autenticação, sessões e segurança de acesso | [auth-security](../../backend/src/auth-security.unit.test.ts), [auth.controller](../../backend/src/auth.controller.unit.test.ts), [auth.middleware](../../backend/src/auth.middleware.unit.test.ts), [auth.service](../../backend/src/auth.service.unit.test.ts), [authorize](../../backend/src/authorize.unit.test.ts), [password-auth](../../backend/src/password-auth.unit.test.ts), [login-rate-limit](../../backend/src/login-rate-limit.unit.test.ts), [bootstrap-admin](../../backend/src/bootstrap-admin.unit.test.ts), [auth.repository](../../backend/src/repositories/auth.repository.unit.test.ts) |
+| Gabriel Corrêa Lopes | Usuários e administração de contas | [user.controller](../../backend/src/user.controller.unit.test.ts), [user.service](../../backend/src/user.service.unit.test.ts), [user.model](../../backend/src/user.model.test.ts), [user.repository](../../backend/src/repositories/user.repository.unit.test.ts) |
+| Gabriel Corrêa Lopes | Produtos, categorias e fornecedores | [product.controller](../../backend/src/product.controller.unit.test.ts), [product.service](../../backend/src/product.service.unit.test.ts), [category.controller](../../backend/src/category.controller.unit.test.ts), [category.service](../../backend/src/category.service.unit.test.ts), [supplier.controller](../../backend/src/supplier.controller.unit.test.ts), [supplier.repository](../../backend/src/supplier.repository.unit.test.ts), [supplier.service](../../backend/src/supplier.service.unit.test.ts), [supplier.types](../../backend/src/supplier.types.unit.test.ts) |
+| Gabriel Corrêa Lopes | Dashboard e indicadores | [dashboard.service](../../backend/src/dashboard.service.unit.test.ts), [dashboard.controller](../../backend/src/controllers/dashboard.controller.unit.test.ts) |
+| Gabriel Corrêa Lopes | Entradas, saídas, saldo e integridade do estoque | [stock-movement.service](../../backend/src/stock-movement.service.unit.test.ts) |
+| Gabriel Corrêa Lopes | Relatórios persistidos e regras de acesso | [report.controller](../../backend/src/report.controller.unit.test.ts), [report.service](../../backend/src/report.service.unit.test.ts), [report.types](../../backend/src/report.types.unit.test.ts) |
+| Gabriel Corrêa Lopes | Utilitários, permissões e internacionalização do frontend | [cn](../../frontend/tests/cn.test.ts), [date-value](../../frontend/tests/date-value.test.ts), [i18n](../../frontend/tests/i18n.test.ts), [permissions](../../frontend/tests/permissions.test.ts), [reports-utils](../../frontend/tests/reports-utils.test.ts) |
+
+Os arquivos de integração e sistema complementam as referências unitárias: auth.integration.test.ts, categories.test.ts, products.test.ts, stock-movement.test.ts, user.routes.integration.test.ts, server.test.ts e system/stockflow.system.test.ts. Eles validam fluxos entre componentes e requisições reais, não devem ser classificados como testes unitários.
+
+## 8. Evidências de execução disponíveis
 
 Os resultados abaixo são da execução local informada pelo desenvolvedor em
-27/11/2026, antes da inclusão dos dois novos arquivos de teste desta revisão:
+30/11/2026, após a implementação do módulo Reports:
 
 | Suíte/verificação | Resultado informado |
 |---|---:|
-| Backend — testes unitários e integração | 250 testes em 28 arquivos, todos aprovados |
-| Backend — testes de sistema | 11 testes, todos aprovados |
+| Backend — testes unitários e integração | 288 testes em 34 arquivos, todos aprovados |
+| Backend — testes de sistema | 15 testes, todos aprovados |
 | Backend — typecheck e build | Aprovados |
-| Backend — cobertura global Vitest | 84,24% statements; 79,95% branches; 86,30% functions; 82,82% lines |
-| Frontend — testes | 8 testes em 2 arquivos, todos aprovados |
+| Backend — cobertura global Vitest | 95,14% statements; 87,08% branches; 97,39% functions; 95,56% lines |
+| Frontend — testes | 21 testes em 5 arquivos, todos aprovados |
 | Frontend — typecheck e build | Aprovados |
+| k6 — GET /products | 104.805 requisições; 104.775 checks aprovados (100%); 268,12 req/s; média 60,38 ms; p50 31,93 ms; p95 174,56 ms; p99 230,65 ms; máximo 815,95 ms |
 
-Nesta revisão foram adicionados 18 casos em três arquivos: nove de
-`auth.repository`, um de `dashboard.controller` e oito para os helpers de
-segurança dos scripts de desempenho. Também foi alterada a configuração de
-cobertura e reorganizada a classificação de fontes/testes do Sonar. Esses
-acréscimos ainda precisam ser executados localmente e no CI; os resultados
-anteriores não devem ser apresentados como validação dessas alterações.
+No total, foram aprovados 324 testes nas suítes backend, sistema e frontend. O cenário k6 foi executado uma vez, com 100 produtos sintéticos, 50 VUs no máximo e duração de 6min30,9s. Esse resultado não representa três repetições nem comprova escalabilidade geral.
 
-### 7.1 SonarQube Cloud — evidência do commit `408edc6`
+O desenvolvedor informou que executou os testes acima localmente. Também informou que verificou manualmente os fluxos principais de Reports, os filtros e a interface em inglês. A opção Relatórios não aparece para a conta `OPERATOR`; a autorização da rota também restringe o acesso aos perfis `ADMIN` e `MANAGER`. A versão com Reports ainda precisa de nova execução CI/Sonar após commit e push.
 
-A análise do commit `408edc6` falhou no Quality Gate por duas condições de
-código novo:
+### 8.1 SonarQube Cloud — evidência do commit `408edc6`
+
+A análise histórica do commit `408edc6` falhou no Quality Gate por duas condições de
+código novo. Esse registro explica a evolução, não representa o estado atual:
 
 | Condição | Resultado da análise | Limite exigido | Situação |
 |---|---:|---:|---|
@@ -269,13 +278,15 @@ falhar.
 
 A nova configuração local do scanner:
 
-- define `src` como fonte de produção;
-- classifica `src/**/*.test.ts` e `performance/**` como testes;
-- exclui Prisma gerado da análise de fontes;
-- exclui scripts operacionais, utilitários de teste e declarações de tipos apenas
-da métrica de cobertura, mantendo-os disponíveis para análise estática quando
-aplicável;
-- preserva o LCOV produzido pelo Vitest.
+- utiliza a detecção automática de arquivos de teste do SonarCloud;
+- mantém os scripts `performance/**` na análise estática, mas os exclui somente
+do denominador de cobertura porque a cobertura LCOV é produzida pelo Vitest
+para `src/`;
+- exclui o Prisma gerado e as migrations PostgreSQL da análise de fontes;
+- exclui scripts operacionais, utilitários de teste e declarações de tipos da
+métrica de cobertura quando não representam código de aplicação medido pelo
+Vitest;
+- importa o relatório LCOV gerado pelo Vitest.
 
 A classificação das pastas `performance/` como testes é coerente com sua função:
 são cenários k6 e scripts de preparação/limpeza, não código executado no fluxo
@@ -287,11 +298,29 @@ inclusão na análise Sonar do mesmo Quality Gate foi adiada até que tenha
 instrumentação LCOV e cobertura de interface adequada; não se deve apresentar
 a cobertura do backend como cobertura de todo o projeto.
 
-**Status documental:** o Quality Gate ainda não está aprovado. É necessário
-fazer push das alterações, aguardar nova análise e registrar a captura/link do
-resultado final.
+**Status documental:** a captura anterior do SonarCloud mostrou Quality Gate `Passed`, 92,84% de cobertura em código novo e 0,0% de duplicação. Como o módulo Reports foi adicionado depois dessa análise, executar novamente o pipeline após o commit e anexar a evidência correspondente à versão final.
 
-## 8. Critérios de aceitação
+### 8.2 Relatórios e métricas de qualidade
+
+Esta consolidação distingue os resultados automatizados locais das métricas de análise estática do SonarQube Cloud. A tabela de responsabilidades acima relaciona funcionalidades e arquivos de testes unitários; as evidências da seção 8 registram os resultados executados.
+
+| Dimensão | Evidência disponível | Situação para a versão final |
+|---|---|---|
+| Funcionalidades e testes | 288 testes backend em 34 arquivos, 15 testes de sistema e 21 testes frontend em 5 arquivos; total de 324 testes aprovados | Validado localmente |
+| Cobertura Vitest do backend | 95,14% statements; 87,08% branches; 97,39% functions; 95,56% lines | Acima do mínimo de 75% definido para a cobertura local do backend |
+| Typecheck e build | Backend e frontend aprovados localmente | Validado localmente; CI final pendente |
+| Segurança | SonarCloud deve fornecer rating, vulnerabilidades e security hotspots | Aguardando nova análise |
+| Confiabilidade | SonarCloud deve fornecer rating e bugs identificados | Aguardando nova análise |
+| Manutenibilidade | SonarCloud deve fornecer rating e code smells | Aguardando nova análise |
+| Duplicação | Histórico: 4,27% na análise reprovada de 408edc6 e 0,0% na captura posterior aprovada | Valor da versão com Reports ainda não medido |
+| Complexidade | Registrar complexidade ciclomática e/ou cognitiva apresentada pela análise Sonar | Aguardando nova análise |
+| Quality Gate | Houve reprovação histórica por cobertura e duplicação, seguida por captura aprovada anterior ao módulo Reports | Reexecutar e guardar resultado do commit final |
+
+A análise histórica identificou como causas de reprovação a cobertura de código novo abaixo do limite e a duplicação acima do limite. Foram ajustadas a classificação de fontes e testes, a importação do LCOV e a configuração do scanner. A eficácia dessas correções deve ser confirmada na análise da versão final, sem tratar capturas antigas como evidência atual.
+
+Os indicadores de segurança, confiabilidade, manutenibilidade, duplicação e complexidade devem ser transcritos do painel SonarCloud correspondente ao commit entregue. Nenhum valor ausente deve ser estimado ou substituído por métricas do Vitest.
+
+## 9. Critérios de aceitação
 
 Para a parte de qualidade de software, verificar:
 
@@ -308,7 +337,7 @@ Para a parte de qualidade de software, verificar:
 A cobertura Vitest (gerada por execução de testes) e a cobertura de código novo
 SonarCloud são métricas distintas e devem ser registradas separadamente.
 
-## 9. Gestão de defeitos
+## 10. Gestão de defeitos
 
 1. Registrar a falha, ambiente, passos para reprodução e evidência.
 2. Abrir ou atualizar GitHub Issue com comportamento esperado e observado.
@@ -317,13 +346,12 @@ SonarCloud são métricas distintas e devem ser registradas separadamente.
 5. Reexecutar os testes afetados, regressão, typecheck e build.
 6. Fechar a Issue somente após validação e vincular commit/PR quando aplicável.
 
-## 10. Cronograma e entregáveis
+## 11. Cronograma e entregáveis
 
-O trabalho restante para GQS deve incluir: nova execução de CI/Sonar com Quality
-Gate aprovado; execução dos testes de desempenho conforme critérios definidos;
-avaliação de usabilidade se exigida no enunciado; atualização das Issues;
-consolidação do relatório de testes e evidências; apresentação com demonstração
-funcional.
+O trabalho restante para GQS deve incluir: nova execução de CI/Sonar sobre a
+versão com Reports; execução dos demais cenários k6 e das repetições planejadas; avaliação formal de usabilidade com participantes; atualização das
+Issues; consolidação do relatório de testes e evidências; e apresentação com
+demonstração funcional.
 
 As datas informadas pelo professor para a entrega atualizada são:
 
@@ -334,7 +362,7 @@ As datas informadas pelo professor para a entrega atualizada são:
 
 Essas datas devem ser reconfirmadas no Ulife/avisos oficiais antes do envio.
 
-## 11. Controle de versão
+## 12. Controle de versão
 
 Repositório: [Gabriel-c-l/stockflow](https://github.com/Gabriel-c-l/stockflow).
 Branch principal: `main`.
