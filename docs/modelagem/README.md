@@ -1,5 +1,7 @@
 # Modelagem do StockFlow
 
+[English](README.en.md) | [Português (Brasil)](README.md)
+
 Este diretório contém as visões UML, o modelo relacional e o processo de negócio do StockFlow. Os artefatos foram revisados após a implementação do módulo de relatórios e conferidos com `backend/prisma/schema.prisma`, migrations, rotas e controles de acesso.
 
 ## Diagramas

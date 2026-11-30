@@ -1,4 +1,6 @@
-# StockFlow styles
+# StockFlow Styles
+
+[English](README.md) | [Português (Brasil)](README.pt-BR.md)
 
 Keep styles in one clear ownership layer to prevent visual drift and override chains.
 

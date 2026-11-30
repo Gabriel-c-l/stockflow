@@ -1,5 +1,7 @@
 # Segurança do StockFlow
 
+[English](security.en.md) | [Português (Brasil)](security.md)
+
 ## Autenticação e sessões
 
 - Login por e-mail e senha; o e-mail é normalizado para minúsculas.
@@ -13,7 +15,7 @@
 
 ## Proteções HTTP
 
-- Rotas de produtos e movimentações exigem sessão autenticada.
+- Todas as rotas de produtos, categorias, fornecedores, dashboard, movimentações, usuários e relatórios exigem sessão autenticada por middleware global de rota.
 - Requisições que alteram estado (`POST`, `PUT`, `PATCH`, `DELETE`) exigem `Origin` ou `Referer` correspondente a uma origem listada em `CORS_ORIGINS`.
 - Login possui limite local de 5 tentativas por endereço IP em uma janela de 15 minutos, retornando HTTP 429 e `Retry-After` ao exceder o limite. O registro em memória é limitado a 10.000 clientes para evitar crescimento sem limite; ao atingir o teto, a entrada mais antiga é removida.
 - O cookie de sessão não é acessível por JavaScript.
@@ -29,4 +31,4 @@ O primeiro administrador é criado somente pelo script explícito `npm run auth:
 - Configure `CORS_ORIGINS` com as origens reais da aplicação; não use curingas com cookies.
 - Não versionar `.env`, credenciais, tokens ou dumps de banco.
 - As migrations devem ser aplicadas somente após backup e conferência do banco de destino.
-- A matriz de autorização por perfil (ADMIN, MANAGER e OPERATOR) ainda é uma etapa separada; nesta etapa, as rotas de estoque exigem autenticação, mas não aplicam permissões diferentes por função.
+- A autorização por perfil é aplicada no backend: somente `ADMIN` administra usuários; `ADMIN` e `MANAGER` criam, editam e desativam produtos, categorias e fornecedores; somente `ADMIN` e `MANAGER` acessam relatórios. As rotas de movimentações exigem autenticação, sem uma restrição adicional por papel.

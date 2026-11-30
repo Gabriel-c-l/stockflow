@@ -1,9 +1,11 @@
 # Plano de Testes — StockFlow
 
+[English](plano-de-testes.en.md) | [Português (Brasil)](plano-de-testes.md)
+
 **Unidade curricular:** Garantia e Qualidade de Software (GQS) — UNISUL
 **Projeto:** StockFlow — Sistema de Gestão de Estoque
-**Versão de referência:** versão local validada em 30/11/2026 após a implementação do módulo Reports; confirmar o SHA no Git antes da entrega.
-**Data da última evidência local fornecida:** 30/11/2026
+**Versão de referência:** commit `12473f9` (`fix: provide direct database URL in CI`), validado no GitHub Actions em 30/11/2026.
+**Data da última evidência automatizada:** 30/11/2026
 
 ## 1. Objetivo
 
@@ -200,8 +202,7 @@ autenticação.
 
 ## 5. Ambiente e dados de teste
 
-O backend requer Node.js 24, npm, PostgreSQL e `DATABASE_URL`; o CI usa
-PostgreSQL 16 descartável. O processo padrão inclui `npm ci`, `npx prisma
+O backend requer Node.js 24, npm, PostgreSQL, `DATABASE_URL` e `DIRECT_URL`; ambos devem apontar para o banco de destino conforme a operação. O CI usa PostgreSQL 16 descartável. O processo padrão inclui `npm ci`, `npx prisma
 generate`, `npx prisma migrate deploy`, typecheck, build e testes.
 
 Dados de teste devem ser sintéticos. Os testes de integração/sistema criam e
@@ -243,22 +244,21 @@ Os arquivos de integração e sistema complementam as referências unitárias: a
 
 ## 8. Evidências de execução disponíveis
 
-Os resultados abaixo são da execução local informada pelo desenvolvedor em
-30/11/2026, após a implementação do módulo Reports:
+Os resultados abaixo correspondem à validação da versão com Reports no GitHub Actions, execução #31, commit `12473f9`, em 30/11/2026:
 
 | Suíte/verificação | Resultado informado |
 |---|---:|
 | Backend — testes unitários e integração | 288 testes em 34 arquivos, todos aprovados |
 | Backend — testes de sistema | 15 testes, todos aprovados |
 | Backend — typecheck e build | Aprovados |
-| Backend — cobertura global Vitest | 95,14% statements; 87,08% branches; 97,39% functions; 95,56% lines |
+| Backend — cobertura global Vitest | 95,14% statements; 87,47% branches; 97,39% functions; 95,56% lines |
 | Frontend — testes | 21 testes em 5 arquivos, todos aprovados |
 | Frontend — typecheck e build | Aprovados |
 | k6 — GET /products | 104.805 requisições; 104.775 checks aprovados (100%); 268,12 req/s; média 60,38 ms; p50 31,93 ms; p95 174,56 ms; p99 230,65 ms; máximo 815,95 ms |
 
 No total, foram aprovados 324 testes nas suítes backend, sistema e frontend. O cenário k6 foi executado uma vez, com 100 produtos sintéticos, 50 VUs no máximo e duração de 6min30,9s. Esse resultado não representa três repetições nem comprova escalabilidade geral.
 
-O desenvolvedor informou que executou os testes acima localmente. Também informou que verificou manualmente os fluxos principais de Reports, os filtros e a interface em inglês. A opção Relatórios não aparece para a conta `OPERATOR`; a autorização da rota também restringe o acesso aos perfis `ADMIN` e `MANAGER`. A versão com Reports ainda precisa de nova execução CI/Sonar após commit e push.
+O desenvolvedor informou a verificação manual dos fluxos principais de Reports, dos filtros e da interface em inglês. A opção Relatórios não aparece para a conta `OPERATOR`; a API também restringe as rotas aos perfis `ADMIN` e `MANAGER`. Na execução #31, os jobs backend e frontend passaram e o SonarCloud aprovou o Quality Gate.
 
 ### 8.1 SonarQube Cloud — evidência do commit `408edc6`
 
@@ -298,27 +298,28 @@ inclusão na análise Sonar do mesmo Quality Gate foi adiada até que tenha
 instrumentação LCOV e cobertura de interface adequada; não se deve apresentar
 a cobertura do backend como cobertura de todo o projeto.
 
-**Status documental:** a captura anterior do SonarCloud mostrou Quality Gate `Passed`, 92,84% de cobertura em código novo e 0,0% de duplicação. Como o módulo Reports foi adicionado depois dessa análise, executar novamente o pipeline após o commit e anexar a evidência correspondente à versão final.
+**Status da versão entregue:** na execução #31, commit `12473f9`, o log registrou `QUALITY GATE STATUS: PASSED`. O painel do SonarCloud para `main` apresentou cobertura geral de 92,6%, duplicação de 0,0% e ratings A para Segurança, Confiabilidade e Manutenibilidade. Os detalhes estão consolidados na seção 8.2.
 
 ### 8.2 Relatórios e métricas de qualidade
 
 Esta consolidação distingue os resultados automatizados locais das métricas de análise estática do SonarQube Cloud. A tabela de responsabilidades acima relaciona funcionalidades e arquivos de testes unitários; as evidências da seção 8 registram os resultados executados.
 
-| Dimensão | Evidência disponível | Situação para a versão final |
+| Dimensão | Evidência disponível | Situação da versão `12473f9` |
 |---|---|---|
-| Funcionalidades e testes | 288 testes backend em 34 arquivos, 15 testes de sistema e 21 testes frontend em 5 arquivos; total de 324 testes aprovados | Validado localmente |
-| Cobertura Vitest do backend | 95,14% statements; 87,08% branches; 97,39% functions; 95,56% lines | Acima do mínimo de 75% definido para a cobertura local do backend |
-| Typecheck e build | Backend e frontend aprovados localmente | Validado localmente; CI final pendente |
-| Segurança | SonarCloud deve fornecer rating, vulnerabilidades e security hotspots | Aguardando nova análise |
-| Confiabilidade | SonarCloud deve fornecer rating e bugs identificados | Aguardando nova análise |
-| Manutenibilidade | SonarCloud deve fornecer rating e code smells | Aguardando nova análise |
-| Duplicação | Histórico: 4,27% na análise reprovada de 408edc6 e 0,0% na captura posterior aprovada | Valor da versão com Reports ainda não medido |
-| Complexidade | Registrar complexidade ciclomática e/ou cognitiva apresentada pela análise Sonar | Aguardando nova análise |
-| Quality Gate | Houve reprovação histórica por cobertura e duplicação, seguida por captura aprovada anterior ao módulo Reports | Reexecutar e guardar resultado do commit final |
+| Funcionalidades e testes | 288 testes backend em 34 arquivos, 15 testes de sistema e 21 testes frontend em 5 arquivos; total de 324 testes aprovados | Aprovado na execução CI #31 |
+| Cobertura Vitest do backend | 95,14% statements; 87,47% branches; 97,39% functions; 95,56% lines | Acima do mínimo de 75% |
+| Typecheck e build | Backend e frontend aprovados | Aprovados no CI #31 |
+| Segurança | Security Rating A; 0 Security Issues; 0 Security Hotspots | Aprovado no painel SonarCloud |
+| Confiabilidade | Reliability Rating A; 0 Reliability Issues | Aprovado no painel SonarCloud |
+| Manutenibilidade | Maintainability Rating A; 0 Maintainability Issues | Aprovado no painel SonarCloud |
+| Duplicação | 0,0% de densidade; 0 linhas, 0 blocos e 0 arquivos duplicados | Aprovado no painel SonarCloud |
+| Complexidade | Cyclomatic Complexity 624; Cognitive Complexity 381 | Valores gerais apresentados pelo SonarCloud |
+| Cobertura SonarCloud | 92,6% no código geral (`Overall code`) | Métrica distinta da cobertura Vitest |
+| Quality Gate | Execução #31: `QUALITY GATE STATUS: PASSED`; execução histórica #26: `FAILED` | Aprovado na versão atual |
 
-A análise histórica identificou como causas de reprovação a cobertura de código novo abaixo do limite e a duplicação acima do limite. Foram ajustadas a classificação de fontes e testes, a importação do LCOV e a configuração do scanner. A eficácia dessas correções deve ser confirmada na análise da versão final, sem tratar capturas antigas como evidência atual.
+A análise histórica identificou como causas de reprovação a cobertura de código novo abaixo do limite e a duplicação acima do limite. Foram ajustadas a classificação de fontes e testes, a importação do LCOV e a configuração do scanner. A execução #31 confirma que a versão atual passou pelo Quality Gate.
 
-Os indicadores de segurança, confiabilidade, manutenibilidade, duplicação e complexidade devem ser transcritos do painel SonarCloud correspondente ao commit entregue. Nenhum valor ausente deve ser estimado ou substituído por métricas do Vitest.
+Os indicadores registrados nesta seção foram transcritos do painel SonarCloud da branch `main` em 30/11/2026. Complexidade ciclomática e cognitiva são somatórios, não contagens de defeitos. A cobertura geral do SonarCloud não deve ser confundida com a cobertura Vitest do backend.
 
 ## 9. Critérios de aceitação
 
@@ -348,19 +349,14 @@ SonarCloud são métricas distintas e devem ser registradas separadamente.
 
 ## 11. Cronograma e entregáveis
 
-O trabalho restante para GQS deve incluir: nova execução de CI/Sonar sobre a
-versão com Reports; execução dos demais cenários k6 e das repetições planejadas; avaliação formal de usabilidade com participantes; atualização das
-Issues; consolidação do relatório de testes e evidências; e apresentação com
-demonstração funcional.
+O CI e o Quality Gate da versão `12473f9` estão aprovados. Permanecem como melhorias técnicas adicionais a execução dos demais cenários k6 e repetições planejadas, a avaliação formal de usabilidade com participantes e a ampliação dos testes automatizados de interface. O relatório escrito e os slides de GQS foram preparados; a postagem individual no Ulife e o fechamento administrativo das Issues devem ser concluídos.
 
-As datas informadas pelo professor para a entrega atualizada são:
+Conforme a atualização mais recente do prazo informada pelo estudante a partir do Ulife:
 
-- **02/12/2026:** upload no Ulife por cada integrante;
-- **02/12 e 03/12/2026:** apresentações da ExpoTechArq A3; cada integrante deve
-  comparecer no dia de sua apresentação e permanecer no período indicado pelo
-  professor (19h–21h50).
+- **30/11/2026, até 23h59:** postagem individual do trabalho de GQS no Ulife;
+- **02/12/2026:** apresentação da A3 de Garantia e Qualidade de Software.
 
-Essas datas devem ser reconfirmadas no Ulife/avisos oficiais antes do envio.
+A apresentação de Banco de Dados é uma atividade separada e foi informada para 30/11/2026.
 
 ## 12. Controle de versão
 

@@ -1,5 +1,7 @@
 # Requisitos do StockFlow
 
+[English](requisitos.en.md) | [Português (Brasil)](requisitos.md)
+
 ## 1. Visão geral e problema
 
 O StockFlow é um sistema web de gestão de estoque desenvolvido para as A3 das unidades curriculares de Garantia e Qualidade de Software e Banco de Dados da UNISUL. Possui frontend React/TypeScript, API Node.js/Express e banco relacional PostgreSQL gerenciado por Prisma.
@@ -51,9 +53,9 @@ Os perfis são definidos pelo enum `UserRole`. A interface oculta a área de rel
 | RNF02 | Desempenho | Medir tempo médio, p50/p95/p99, throughput e erros sob carga | Um cenário GET /products foi executado; demais cenários e repetições pendentes |
 | RNF03 | Escalabilidade | Avaliar volumes e níveis de concorrência distintos | Não medido; teste de saídas simultâneas verifica integridade, não capacidade de carga |
 | RNF04 | Confiabilidade e integridade | Transações, saldo não negativo, histórico consistente e concorrência | Implementado e coberto por testes |
-| RNF05 | Manutenibilidade | Camadas, typecheck, build, testes, Sonar e CI | Quality Gate aprovado na análise registrada antes da integração de Reports; nova análise após o módulo deve ser guardada |
+| RNF05 | Manutenibilidade | Camadas, typecheck, build, testes, Sonar e CI | Quality Gate aprovado na execução #31 (commit `12473f9`); ratings Sonar de manutenibilidade A e zero issues |
 | RNF06 | Usabilidade | Tarefas realizadas por usuários e resultados registrados | Verificação exploratória manual do desenvolvedor; teste formal com participantes e relatório ainda pendentes |
-| RNF07 | Internacionalização | Interface em inglês e português brasileiro | Implementado; desenvolvedor confirmou verificação manual do módulo Reports nos dois idiomas |
+| RNF07 | Internacionalização | Interface em inglês e português brasileiro | Implementado; preferência `en`/`pt-BR` persistida por usuário e verificação manual informada pelo desenvolvedor |
 
 ## 5. Regras de negócio
 
@@ -106,29 +108,80 @@ O backend segue camadas de rotas, controllers, services e repositories. O fronte
 
 ## 8. Evidências de validação registradas em 30/11/2026
 
-| Verificação | Resultado informado |
+### 8.1 Execução local/CI
+
+| Verificação | Resultado |
 |---|---:|
-| Backend — testes unitários/integração | 288/288 aprovados em 34 arquivos |
-| Backend — testes de sistema | 15/15 aprovados |
-| Backend — statements | 95,14% |
-| Backend — branches | 87,08% |
-| Backend — functions | 97,39% |
-| Backend — lines | 95,56% |
+| Backend — testes unitários e integração | 288/288 aprovados em 34 arquivos |
+| Backend — testes de sistema | 15/15 aprovados em 1 arquivo |
+| Backend — statements (Vitest) | 95,14% |
+| Backend — branches (Vitest) | 87,47% |
+| Backend — functions (Vitest) | 97,39% |
+| Backend — lines (Vitest) | 95,56% |
 | Backend — typecheck/build | Aprovados |
 | Frontend — testes | 21/21 aprovados em 5 arquivos |
 | Frontend — typecheck/build | Aprovados |
-| k6 — GET /products | 104.805 requisições; 100% dos checks aprovados; 268,12 req/s; média 60,38 ms; p50 31,93 ms; p95 174,56 ms; p99 230,65 ms; máximo 815,95 ms |
-| Reports — validação manual | Desenvolvedor testou os fluxos principais e a interface em inglês; o perfil `OPERATOR` não exibe a opção Relatórios |
+| GitHub Actions | Execução #31 aprovada no commit `12473f9` |
+| SonarCloud Quality Gate | `PASSED` na execução #31 |
 
-O cenário k6 foi executado uma vez, com 100 produtos sintéticos, 50 VUs no máximo e duração de 6min30,9s. Os resultados não representam três repetições nem comprovam escalabilidade geral.
+A execução #31 do GitHub Actions concluiu com sucesso os jobs `backend` e `frontend`. O backend executou migrations, typecheck, build, testes com cobertura, testes de sistema e análise SonarCloud. O frontend executou typecheck, testes e build.
 
-A cobertura Vitest é cobertura global do conjunto instrumentado. A cobertura de código novo exibida pelo SonarCloud é uma métrica distinta. A captura anterior de Sonar mostrou Quality Gate aprovado, 92,84% de cobertura de código novo e 0,0% de duplicação; é necessário executar nova análise depois que o módulo Reports e estes diagramas/documentos forem enviados ao GitHub.
+### 8.2 SonarQube Cloud — métricas da branch `main`
+
+A captura do SonarCloud consultada em 30/11/2026 apresenta os seguintes valores para o código geral (`Overall code`):
+
+| Dimensão | Indicador | Resultado |
+|---|---|---:|
+| Cobertura | Coverage | 92,6% |
+| Duplicação | Duplicated lines density | 0,0% |
+| Duplicação | Duplicated lines | 0 |
+| Duplicação | Duplicated blocks | 0 |
+| Duplicação | Duplicated files | 0 |
+| Segurança | Security Rating | A |
+| Segurança | Security Issues | 0 |
+| Segurança | Security Hotspots | 0 |
+| Confiabilidade | Reliability Rating | A |
+| Confiabilidade | Reliability Issues | 0 |
+| Manutenibilidade | Maintainability Rating | A |
+| Manutenibilidade | Maintainability Issues | 0 |
+| Complexidade | Cyclomatic Complexity | 624 |
+| Complexidade | Cognitive Complexity | 381 |
+| Quality Gate | Resultado da execução #31 | `PASSED` |
+
+Os valores de complexidade são somatórios apresentados pelo SonarCloud para os arquivos analisados; não representam, por si só, defeitos ou violações. A classificação A e a quantidade zero de issues devem ser interpretadas conforme a dimensão correspondente.
+
+A cobertura Vitest do backend e a cobertura de 92,6% do SonarCloud são medições distintas. A primeira é produzida pela suíte instrumentada do Vitest; a segunda é exibida pelo SonarCloud para o código geral analisado. Os percentuais não devem ser comparados como se tivessem o mesmo denominador.
+
+### 8.3 Evolução do Quality Gate
+
+A execução histórica #26, commit `408edc6`, foi reprovada pelo SonarCloud. O log registrou `QUALITY GATE STATUS: FAILED`; as condições que motivaram a reprovação foram 71,71% de cobertura de código novo (limite mínimo de 80%) e 4,27% de duplicação de código novo (limite máximo de 3%).
+
+Após ajustes na configuração da análise, importação de LCOV e classificação dos arquivos, a execução #31, commit `12473f9`, registrou `QUALITY GATE STATUS: PASSED`. O workflow utiliza `sonar.qualitygate.wait=true`, aguarda o resultado e falha quando o Quality Gate é reprovado. Assim, a evidência inclui uma execução reprovada e outra aprovada.
+
+### 8.4 Teste de desempenho — k6
+
+| Indicador | `GET /products` |
+|---|---:|
+| Requisições | 104.805 |
+| Checks aprovados | 104.775 (100%) |
+| Throughput | 268,12 req/s |
+| Média | 60,38 ms |
+| p50 | 31,93 ms |
+| p95 | 174,56 ms |
+| p99 | 230,65 ms |
+| Máximo | 815,95 ms |
+
+O cenário foi executado uma vez, com 100 produtos sintéticos, até 50 VUs e duração de 6min30,9s. O resumo está em `docs/test-plan/evidencias/get-products-execution-1-summary.json`. Não foram executadas três repetições nem os demais cenários; portanto, o resultado não comprova escalabilidade geral nem atende a uma bateria completa de desempenho.
+
+### 8.5 Validação manual de Reports
+
+O desenvolvedor informou ter verificado os principais fluxos e filtros do módulo Reports, além da interface em inglês. A opção Relatórios não aparece para o perfil `OPERATOR`, e a API restringe as rotas de relatórios a `ADMIN` e `MANAGER`. A validação manual não substitui testes automatizados de interface ou avaliação formal de usabilidade.
 
 ## 9. Pendências não funcionais e acadêmicas
 
-- Executar os demais cenários k6 e as repetições planejadas; GET /products já foi executado e possui evidência salva.
+- Executar os demais cenários k6 e as repetições planejadas, caso haja tempo e necessidade de avaliação adicional.
 - Conduzir teste formal de usabilidade com participantes e registrar tarefas, sucesso, dificuldades e feedback.
 - Ampliar testes automatizados de interface para os fluxos do frontend; os 21 testes atuais cobrem utilitários e internacionalização, não todas as páginas.
-- Conferir se o professor exige uma tabela `Employee` distinta de `User`.
+- Confirmar com o professor se a interpretação acadêmica de “Funcionários” exige uma tabela `Employee` distinta de `User`; o modelo implementado utiliza `User`.
 - Revisar os diagramas e o dicionário quando houver alteração do schema.
-- Preparar relatório escrito e apresentações somente após fechar funcionalidades e resultados de teste.
+- Concluir a postagem individual dos PDFs e do pacote solicitado no Ulife, conforme o prazo atualizado informado pelo professor.

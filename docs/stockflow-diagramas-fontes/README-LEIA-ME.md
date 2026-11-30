@@ -1,5 +1,7 @@
 # Fontes editáveis dos diagramas — StockFlow
 
+[English](README.en.md) | [Português (Brasil)](README-LEIA-ME.md)
+
 Este pacote contém os arquivos-fonte para gerar/revisar os diagramas do StockFlow.
 As fontes foram organizadas em PlantUML e BPMN 2.0. Não são imagens estáticas.
 

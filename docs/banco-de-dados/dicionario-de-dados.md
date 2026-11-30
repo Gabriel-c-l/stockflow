@@ -1,5 +1,7 @@
 # Dicionário de Dados — StockFlow
 
+[English](dicionario-de-dados.en.md) | [Português (Brasil)](dicionario-de-dados.md)
+
 **Fonte de verdade:** `backend/prisma/schema.prisma` e migrations em `backend/prisma/migrations/`.
 
 **SGBD:** PostgreSQL. **Schema:** `public`. **Tipos temporais:** `TIMESTAMP(3)`. **Identificadores:** `UUID`.

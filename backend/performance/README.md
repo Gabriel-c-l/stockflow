@@ -1,7 +1,21 @@
-# Testes de desempenho - StockFlow
+# Testes de desempenho — StockFlow
 
-Esta pasta contém a estrutura planejada para avaliar o desempenho da API
-StockFlow. Os testes ainda não foram executados.
+[English](README.en.md) | [Português (Brasil)](README.md)
+
+Esta pasta contém os scripts k6 e as rotinas de preparação e limpeza para avaliar o desempenho da API StockFlow. Até 30/11/2026, foi executada uma única medição de `GET /products`; os demais cenários e repetições continuam sem execução registrada.
+
+## Medição já realizada
+
+| Indicador | Resultado de `GET /products` |
+|---|---:|
+| Requisições | 104.805 |
+| Checks aprovados | 104.775 (100%) |
+| Throughput | 268,12 req/s |
+| Média | 60,38 ms |
+| p50 / p95 / p99 | 31,93 ms / 174,56 ms / 230,65 ms |
+| Máximo | 815,95 ms |
+
+A execução usou 100 produtos sintéticos, até 50 VUs e durou 6min30,9s. O resumo está em `docs/test-plan/evidencias/get-products-execution-1-summary.json`. É uma única execução de um único endpoint; não representa repetição estatística nem certificação de escalabilidade.
 
 Os critérios quantitativos de tempo de resposta, throughput e escalabilidade
 não estão definidos neste documento e precisam ser confirmados com o professor.
@@ -65,6 +79,7 @@ Exemplo no PowerShell:
 $performanceUrl = "postgresql://USUARIO:SENHA@127.0.0.1:5432/stockflow_perf"
 $env:PERF_DATABASE_URL = $performanceUrl
 $env:DATABASE_URL = $performanceUrl
+$env:DIRECT_URL = $performanceUrl
 $env:PERF_PASSWORD = "Use-uma-senha-temporaria-forte-para-o-teste"
 ```
 
@@ -144,6 +159,7 @@ No PowerShell:
 cd backend
 npm run build
 $env:DATABASE_URL = $env:PERF_DATABASE_URL
+$env:DIRECT_URL = $env:PERF_DATABASE_URL
 $env:CORS_ORIGINS = "http://127.0.0.1:3333"
 npm start
 ```
