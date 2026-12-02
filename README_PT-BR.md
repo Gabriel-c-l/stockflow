@@ -26,7 +26,7 @@ O StockFlow possui um roadmap documentado para orientar sua evolução. Entre as
 
 Esses itens são **melhorias planejadas**, não uma descrição de funcionalidades já implementadas.
 
-📄 **[Consulte o documento de Melhorias Futuras e Roadmap](docs/MELHORIAS_FUTURAS_PT-BR.pdf)**
+📄 **[Consulte o documento de Melhorias Futuras e Roadmap](docs/StockFlow_Melhorias_Futuras_PT-BR.pdf)**
 
 ## Tecnologias
 
