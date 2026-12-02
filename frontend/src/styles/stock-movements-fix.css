@@ -1,6 +1,6 @@
 /* StockFlow — visual polish for the stock movements page */
 .stock-movements-page { gap: 22px; }
-.stock-movement-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1045px; }
+.stock-movement-stats { width: 100%; max-width: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stock-movements-card { min-width: 0; padding: 18px 20px 0; }
 .stock-movement-toolbar {
   display: grid;

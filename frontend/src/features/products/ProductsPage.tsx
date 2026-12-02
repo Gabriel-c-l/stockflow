@@ -41,7 +41,7 @@ export function ProductsPage({ canManage = true }: { canManage?: boolean }) {
   const [sku, setSku] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('0');
+  const [price, setPrice] = useState('');
   const [formCategoryId, setFormCategoryId] = useState('');
   const [unit, setUnit] = useState<ProductUnit>('UN');
   const [location, setLocation] = useState('');
@@ -76,7 +76,7 @@ export function ProductsPage({ canManage = true }: { canManage?: boolean }) {
   }), [result.items]);
 
   const resetForm = () => {
-    setEditing(null); setSku(''); setName(''); setDescription(''); setPrice('0'); setFormCategoryId('');
+    setEditing(null); setSku(''); setName(''); setDescription(''); setPrice(''); setFormCategoryId('');
     setUnit('UN'); setLocation(''); setMinStock('0'); setInitialQuantity('0'); setFormError('');
   };
   const openCreate = () => { resetForm(); setModalOpen(true); };
@@ -93,8 +93,8 @@ export function ProductsPage({ canManage = true }: { canManage?: boolean }) {
     const parsedInitial = Number(initialQuantity);
     if (!sku.trim() || !name.trim()) { setFormError('SKU e nome são obrigatórios.'); return; }
     const parsedPrice = Number(price.replace(',', '.'));
-    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) { setFormError('Informe um preço válido igual ou maior que zero.'); return; }
-    if (!Number.isInteger(parsedMin) || parsedMin < 0 || !Number.isInteger(parsedInitial) || parsedInitial < 0) {
+    if (!price.trim() || !Number.isFinite(parsedPrice) || parsedPrice < 0) { setFormError('Informe um preço válido igual ou maior que zero.'); return; }
+    if (!minStock.trim() || !Number.isInteger(parsedMin) || parsedMin < 0 || (!editing && (!initialQuantity.trim() || !Number.isInteger(parsedInitial) || parsedInitial < 0))) {
       setFormError('Estoque mínimo e quantidade inicial devem ser números inteiros iguais ou maiores que zero.'); return;
     }
     setSaving(true);
@@ -191,12 +191,12 @@ export function ProductsPage({ canManage = true }: { canManage?: boolean }) {
             <div className="products-form-grid">
               <label className="category-form-field">SKU <span>*</span><input value={sku} onChange={(e) => setSku(e.target.value)} placeholder="Ex.: ELE-001" maxLength={60} required /></label>
               <label className="category-form-field">Nome do produto <span>*</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Teclado sem fio" maxLength={120} required /></label>
-              <label className="category-form-field">Preço unitário (R$)<input type="text" inputMode="decimal" value={price} onKeyDown={(e) => blockNonNumericKey(e, true)} onChange={(e) => setPrice(decimalOnly(e.target.value))} placeholder="0,00"/><small>Preço atual de referência; não altera o custo histórico das entradas.</small></label>
+              <label className="category-form-field">Preço unitário (R$) <span>*</span><input type="text" inputMode="decimal" value={price} onKeyDown={(e) => blockNonNumericKey(e, true)} onChange={(e) => setPrice(decimalOnly(e.target.value))} placeholder="0,00" required/><small>Preço atual de referência; não altera o custo histórico das entradas.</small></label>
               <label className="category-form-field">Categoria<select value={formCategoryId} onChange={(e) => setFormCategoryId(e.target.value)}><option value="">Sem categoria</option>{categories.map((category) => <option key={category.id} value={category.id} data-i18n-ignore="true">{category.name}</option>)}</select></label>
               <label className="category-form-field">Unidade<select value={unit} onChange={(e) => setUnit(e.target.value as ProductUnit)}>{units.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
               <label className="category-form-field">Localização<input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Ex.: Prateleira A-03" maxLength={120} /></label>
-              <label className="category-form-field">Estoque mínimo<input type="text" inputMode="numeric" value={minStock} onKeyDown={(e) => blockNonNumericKey(e)} onChange={(e) => setMinStock(digitsOnly(e.target.value, 9))} /></label>
-              {!editing && <label className="category-form-field">Quantidade inicial<input type="text" inputMode="numeric" value={initialQuantity} onKeyDown={(e) => blockNonNumericKey(e)} onChange={(e) => setInitialQuantity(digitsOnly(e.target.value, 9))} /><small>Será registrada como uma entrada de estoque.</small></label>}
+              <label className="category-form-field">Estoque mínimo <span>*</span><input type="text" inputMode="numeric" value={minStock} onKeyDown={(e) => blockNonNumericKey(e)} onChange={(e) => setMinStock(digitsOnly(e.target.value, 9))} required /></label>
+              {!editing && <label className="category-form-field">Quantidade inicial <span>*</span><input type="text" inputMode="numeric" value={initialQuantity} onKeyDown={(e) => blockNonNumericKey(e)} onChange={(e) => setInitialQuantity(digitsOnly(e.target.value, 9))} required /><small>Será registrada como uma entrada de estoque.</small></label>}
               <label className="category-form-field products-description-field">Descrição<textarea rows={3} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Informações adicionais sobre o produto." /></label>
             </div>
             {formError && <div className="category-alert category-alert-error" role="alert">{formError}</div>}
@@ -209,6 +209,7 @@ export function ProductsPage({ canManage = true }: { canManage?: boolean }) {
         <section className="category-modal products-detail-modal" role="dialog" aria-modal="true" aria-labelledby="product-detail-title">
           <div className="category-modal-header"><div><span className="page-eyebrow">DETALHES DO PRODUTO</span><h2 id="product-detail-title"><UserText>{selected.name}</UserText></h2><p><UserText>{selected.sku}</UserText> · {selected.category?.name ? <UserText>{selected.category.name}</UserText> : 'Sem categoria'}</p></div><button className="icon-button" type="button" onClick={() => setSelected(null)} aria-label="Fechar">×</button></div>
           <div className="products-detail-grid"><div><span>Preço unitário</span><strong>{Number(selected.price ?? 0).toLocaleString(language === 'en' ? 'en-US' : 'pt-BR', { style: 'currency', currency: 'BRL' })}</strong></div><div><span>Estoque atual</span><strong>{selected.quantity} {selected.unit}</strong></div><div><span>Estoque mínimo</span><strong>{selected.minStock} {selected.unit}</strong></div><div><span>Localização</span><strong>{selected.location ? <UserText>{selected.location}</UserText> : 'Não informada'}</strong></div><div><span>Status</span><strong>{selected.isActive ? 'Ativo' : 'Inativo'}</strong></div></div>
+          {selected.description?.trim() && <div className="products-detail-description"><span>Descrição</span><p><UserText>{selected.description}</UserText></p></div>}
           <div className="products-history-heading"><strong>Histórico de movimentações</strong><span>Mais recentes primeiro</span></div>
           {movementLoadError && <div className="category-alert category-alert-error" role="alert">Não foi possível carregar o histórico: {movementLoadError}</div>}
           {movementLoading ? <div className="category-state"><span className="loading-spinner" />Carregando histórico...</div> : movementLoadError ? null : movements.length === 0 ? <div className="products-no-history">Nenhuma movimentação registrada para este produto.</div> : <div className="products-history-list">{movements.slice(0, 8).map((movement) => <div key={movement.id}><span className={movement.type === 'ENTRY' ? 'history-entry' : 'history-exit'}>{movement.type === 'ENTRY' ? 'Entrada' : 'Saída'}</span><strong>{movement.type === 'ENTRY' ? '+' : '−'}{movement.quantity} {selected.unit}</strong><small>{dateLabel(movement.createdAt)}{movement.notes ? <> · <UserText>{movement.notes}</UserText></> : ''}</small></div>)}</div>}

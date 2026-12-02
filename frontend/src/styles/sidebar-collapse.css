@@ -182,3 +182,51 @@
     transition: none;
   }
 }
+
+/* Layout width correction: the content column must consume every pixel left
+   after the fixed sidebar, regardless of whether the sidebar is expanded. */
+.main-column,
+.sidebar-collapsed .main-column {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Pages should use the available workspace width instead of being centered
+   inside an artificial 1600px / page-specific maximum width. */
+.page-content {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.settings-page,
+.stock-movement-stats {
+  width: 100%;
+  max-width: none;
+}
+
+.stock-movement-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 820px) {
+  .main-column,
+  .sidebar-collapsed .main-column {
+    width: auto;
+    margin-left: 0;
+  }
+
+  .page-content {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .stock-movement-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

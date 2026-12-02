@@ -1,5 +1,5 @@
 import { formatDateTime, formatWeekday } from '../../lib/format';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../components/ui/Icon';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Button } from '../../components/ui/Button';
@@ -13,6 +13,7 @@ import type { DashboardSummary } from '../../lib/types';
 
 const number = (value: number) => { let locale = 'pt-BR'; try { locale = JSON.parse(localStorage.getItem('stockflow.preferences') || '{}').language === 'en' ? 'en-US' : 'pt-BR'; } catch { /* use default locale */ } return new Intl.NumberFormat(locale).format(value); };
 const dateLabel = (value: string) => formatDateTime(value);
+const money = (value: number) => { let locale = 'pt-BR'; try { locale = JSON.parse(localStorage.getItem('stockflow.preferences') || '{}').language === 'en' ? 'en-US' : 'pt-BR'; } catch { /* use default locale */ } return new Intl.NumberFormat(locale, { style: 'currency', currency: 'BRL' }).format(value); };
 const dayLabel = (value: string) => formatWeekday(value);
 const unitLabels: Record<string, string> = { UN: 'un', CX: 'cx', PCT: 'pct', KG: 'kg', G: 'g', L: 'L', ML: 'ml', M: 'm', CM: 'cm' };
 
@@ -21,13 +22,17 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true); setError('');
     try { setData(await stockflowApi.getDashboardSummary()); }
     catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível carregar o dashboard.'); }
     finally { setLoading(false); }
-  };
-  useEffect(() => { void load(); }, []);
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    const interval = window.setInterval(() => { void load(); }, 30_000);
+    return () => window.clearInterval(interval);
+  }, [load]);
 
   const maxMovement = useMemo(() => Math.max(1, ...(data?.movementSeries.flatMap((day) => [day.entries, day.exits]) ?? [])), [data]);
   const categoryTotal = data ? data.categoryBreakdown.reduce((sum, item) => sum + item.productCount, 0) + data.uncategorizedProducts : 0;
@@ -47,6 +52,7 @@ export function DashboardPage() {
       <StatCard label="Unidades em estoque" value={loading && !data ? '—' : number(data?.totalUnits ?? 0)} detail="Saldo atual somado" icon={<Icon name="boxes" size={18} />} tone="green" />
       <StatCard label="Estoque baixo" value={loading && !data ? '—' : number(data?.lowStockProducts ?? 0)} detail="Acima de zero, no mínimo ou abaixo" icon={<Icon name="alert" size={18} />} tone="amber" />
       <StatCard label="Sem estoque" value={loading && !data ? '—' : number(data?.outOfStockProducts ?? 0)} detail="Produtos ativos com saldo zero" icon={<Icon name="activity" size={18} />} tone="violet" />
+      <StatCard label="Valor estimado do estoque" value={loading && !data ? '—' : money(data?.inventoryValue ?? 0)} detail="Saldo atual × preço unitário; atualiza a cada 30 s" icon={<Icon name="boxes" size={18} />} tone="blue" />
     </section>
 
     <section className="dashboard-grid">

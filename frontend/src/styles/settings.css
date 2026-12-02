@@ -1,6 +1,6 @@
 
 /* Settings and user preferences */
-.settings-page { max-width: 980px; }
+.settings-page { width: 100%; max-width: none; }
 .settings-card { padding: 22px; }
 .settings-section-heading { display: flex; align-items: center; gap: 12px; padding-bottom: 17px; border-bottom: 1px solid #edf0f4; }
 .settings-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: #3269c8; background: #edf3fd; }

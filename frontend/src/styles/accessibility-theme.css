@@ -94,3 +94,12 @@ html[data-theme="dark"] .stock-filter-search svg {
   color: currentColor;
   stroke: currentColor;
 }
+
+
+/* Product description follows the same semantic theme tokens as the rest of the UI. */
+html[data-theme="dark"] .products-detail-description {
+  border-color: var(--sf-border);
+  background: var(--sf-surface-subtle);
+}
+html[data-theme="dark"] .products-detail-description > span { color: var(--sf-text-muted); }
+html[data-theme="dark"] .products-detail-description p { color: var(--sf-text-secondary); }

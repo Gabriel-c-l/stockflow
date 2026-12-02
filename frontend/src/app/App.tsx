@@ -9,6 +9,7 @@ import { LoginPage } from '../features/auth/LoginPage';
 import { UsersPage } from '../features/users/UsersPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
+import { HelpSupportPage } from '../features/help/HelpSupportPage';
 import { stockflowApi } from '../lib/stockflow-api';
 import type { User } from '../lib/types';
 import { updatePreferences } from '../lib/preferences';
@@ -79,6 +80,7 @@ export function App() {
     else navigate('/', true);
   }
   else if (path === '/settings') page = <SettingsPage user={user} />;
+  else if (path === '/help') page = <HelpSupportPage />;
 
   return <AppShell user={user} currentPath={path} onNavigate={navigate} onLogout={handleLogout}>{page}</AppShell>;
 }
