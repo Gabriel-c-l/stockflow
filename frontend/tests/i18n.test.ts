@@ -30,6 +30,61 @@ describe('StockFlow interface translations reported in the language audit', () =
     for (const [source, expected] of cases) expect(translate(source, 'en')).toBe(expected);
   });
 
+  it('renders sidebar navigation labels correctly in Portuguese', () => {
+    const cases: Array<[string, string]> = [
+      ['Inventory', 'Inventário'],
+      ['Stock movements', 'Movimentações de estoque'],
+      ['Users & access', 'Usuários e acessos'],
+      ['Settings', 'Configurações'],
+      ['Reports', 'Relatórios'],
+    ];
+
+    for (const [source, expected] of cases) expect(translate(source, 'pt-BR')).toBe(expected);
+  });
+
+  it('keeps English navigation labels unchanged in English', () => {
+    for (const label of ['Dashboard', 'Inventory', 'Categories', 'Stock movements', 'Suppliers', 'Users & access', 'Reports', 'Settings', 'Help & support']) {
+      expect(translate(label, 'en')).toBe(label);
+    }
+  });
+
+  it('translates the primary descriptions across feature pages to English', () => {
+    const cases: Array<[string, string]> = [
+      ['Acompanhe o que está acontecendo no seu estoque.', 'Monitor what is happening in your inventory.'],
+      ['Cadastre, organize e acompanhe os produtos do seu estoque.', 'Create, organize, and track your inventory products.'],
+      ['Organize seus produtos em categorias para facilitar a consulta e o controle do estoque.', 'Organize your products into categories for easier browsing and inventory control.'],
+      ['Registre entradas e saídas e acompanhe o histórico do estoque.', 'Record stock entries and exits and track inventory history.'],
+      ['Mantenha os dados dos fornecedores organizados para vincular recebimentos e acompanhar a origem das entradas.', 'Keep supplier information organized to link receipts and track the source of stock entries.'],
+      ['Gerencie os membros do StockFlow, seus perfis e o acesso ao sistema.', 'Manage StockFlow members, their roles, and system access.'],
+      ['Gere e consulte relatórios de inventário e movimentações do StockFlow.', 'Generate and review StockFlow inventory and movement reports.'],
+      ['Encontre orientações para usar o StockFlow e informações sobre o sistema.', 'Find guidance on using StockFlow and information about the system.'],
+    ];
+
+    for (const [source, expected] of cases) {
+      const translated = translate(source, 'en');
+      expect(translated).toBe(expected);
+      expect(translate(translated, 'en')).toBe(expected);
+    }
+  });
+
+  it('translates feature-page headings correctly even when rendered through shared headers', () => {
+    const cases: Array<[string, string]> = [
+      ['Produtos', 'Products'],
+      ['Categorias', 'Categories'],
+      ['Movimentações de estoque', 'Stock movements'],
+      ['Fornecedores', 'Suppliers'],
+      ['Usuários e acessos', 'Users & access'],
+      ['Relatórios', 'Reports'],
+      ['Ajuda e suporte', 'Help & support'],
+    ];
+
+    for (const [source, expected] of cases) {
+      const translated = translate(source, 'en');
+      expect(translated).toBe(expected);
+      expect(translate(translated, 'en')).toBe(expected);
+    }
+  });
+
   it('keeps login copy English in en and translates it in pt-BR', () => {
     const loginCopy: Array<[string, string]> = [
       ['Welcome back', 'Bem-vindo de volta'],
