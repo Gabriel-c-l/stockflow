@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useMemo, type ReactNode, type ReactElement } from 'react';
+import { createContext, useContext, useMemo, type ReactNode, type ReactElement } from 'react';
 import { cloneElement, isValidElement } from 'react';
 import { updatePreferences, usePreferences, type Language, type DateFormat } from './preferences';
 export type { Language, DateFormat } from './preferences';
