@@ -127,6 +127,7 @@ export interface UpdateProductInput {
 export interface DashboardSummary {
   totalProducts: number;
   totalUnits: number;
+  inventoryValue: number;
   lowStockProducts: number;
   outOfStockProducts: number;
   movementSummary: { entries: number; exits: number; entryQuantity: number; exitQuantity: number };
