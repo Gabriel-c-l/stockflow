@@ -9,10 +9,11 @@ export const getDashboardSummary = async () => {
   sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 6);
   sevenDaysAgo.setUTCHours(0, 0, 0, 0);
 
-  const [totalProducts, stockTotals, lowStockProducts, outOfStockProducts, categories, recentMovements, periodMovements] = await Promise.all([
+  const [totalProducts, stockTotals, lowStockProducts, inventoryValueRows, outOfStockProducts, categories, recentMovements, periodMovements] = await Promise.all([
     prisma.product.count({ where: { isActive: true } }),
     prisma.product.aggregate({ where: { isActive: true }, _sum: { quantity: true } }),
     prisma.$queryRaw<Array<{ count: bigint }>>(Prisma.sql`SELECT COUNT(*)::bigint AS count FROM "Product" WHERE "isActive" = true AND quantity > 0 AND quantity <= "minStock"`),
+    prisma.$queryRaw<Array<{ value: unknown }>>(Prisma.sql`SELECT COALESCE(SUM(quantity * price), 0) AS value FROM "Product" WHERE "isActive" = true`),
     prisma.product.count({ where: { isActive: true, quantity: 0 } }),
     prisma.category.findMany({
       where: { isActive: true },
@@ -50,6 +51,7 @@ export const getDashboardSummary = async () => {
   return {
     totalProducts,
     totalUnits: stockTotals._sum.quantity ?? 0,
+    inventoryValue: Number(inventoryValueRows[0]?.value ?? 0),
     lowStockProducts: lowStockCount,
     outOfStockProducts,
     movementSummary: {

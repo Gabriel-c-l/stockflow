@@ -20,6 +20,14 @@ StockFlow is a web-based inventory management application with a React interface
 - Report history and CSV export from persisted report details.
 - Web screens for Dashboard, Inventory, Categories, Stock Movements, Suppliers, Reports, Users, and Settings.
 
+## Future improvements
+
+StockFlow has a documented roadmap for future development. Proposed enhancements include physical stocktaking, purchase orders and receiving, barcode scanning, multiple warehouses, replenishment alerts, inventory costing, batch and expiration-date tracking, audit trails, and expanded analytics.
+
+These items are **planned improvements**, not a description of features currently implemented.
+
+📄 **[Read the Future Improvements & Product Roadmap](docs/FUTURE_IMPROVEMENTS_EN.pdf)**
+
 ## Technology stack
 
 | Layer | Technology |

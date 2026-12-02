@@ -43,7 +43,9 @@ const arrangeDashboardQueries = () => {
     .mockResolvedValueOnce(3)
     .mockResolvedValueOnce(2);
   mocked.product.aggregate.mockResolvedValue({ _sum: { quantity: 145 } } as never);
-  mocked.$queryRaw.mockResolvedValue([{ count: 4n }] as never);
+  mocked.$queryRaw
+    .mockResolvedValueOnce([{ count: 4n }] as never)
+    .mockResolvedValueOnce([{ value: "1250.50" }] as never);
   mocked.category.findMany.mockResolvedValue([
     { id: "category-1", name: "Periféricos", _count: { products: 7 } },
     { id: "category-2", name: "Cabos", _count: { products: 3 } },
@@ -70,6 +72,7 @@ describe("Dashboard service", () => {
     expect(result).toMatchObject({
       totalProducts: 12,
       totalUnits: 145,
+      inventoryValue: 1250.5,
       lowStockProducts: 4,
       outOfStockProducts: 3,
       uncategorizedProducts: 2,
@@ -118,7 +121,7 @@ describe("Dashboard service", () => {
   it("returns zero stock totals when the aggregate has no products", async () => {
     mocked.product.count.mockResolvedValueOnce(0).mockResolvedValueOnce(0).mockResolvedValueOnce(0);
     mocked.product.aggregate.mockResolvedValue({ _sum: { quantity: null } } as never);
-    mocked.$queryRaw.mockResolvedValue([] as never);
+    mocked.$queryRaw.mockResolvedValueOnce([] as never).mockResolvedValueOnce([{ value: "0" }] as never);
     mocked.category.findMany.mockResolvedValue([] as never);
     mocked.stockMovement.findMany.mockResolvedValueOnce([] as never).mockResolvedValueOnce([] as never);
 
@@ -126,6 +129,7 @@ describe("Dashboard service", () => {
 
     expect(result.totalProducts).toBe(0);
     expect(result.totalUnits).toBe(0);
+    expect(result.inventoryValue).toBe(0);
     expect(result.lowStockProducts).toBe(0);
     expect(result.outOfStockProducts).toBe(0);
     expect(result.uncategorizedProducts).toBe(0);
@@ -138,7 +142,7 @@ describe("Dashboard service", () => {
     const databaseError = new Error("Database unavailable");
     mocked.product.count.mockRejectedValue(databaseError);
     mocked.product.aggregate.mockResolvedValue({ _sum: { quantity: 0 } } as never);
-    mocked.$queryRaw.mockResolvedValue([{ count: 0n }] as never);
+    mocked.$queryRaw.mockResolvedValueOnce([{ count: 0n }] as never).mockResolvedValueOnce([{ value: "0" }] as never);
     mocked.category.findMany.mockResolvedValue([] as never);
     mocked.stockMovement.findMany.mockResolvedValue([] as never);
 

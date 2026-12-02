@@ -20,6 +20,14 @@ O StockFlow é uma aplicação web de gestão de estoque com interface React, AP
 - Histórico de relatórios e exportação CSV a partir dos detalhes persistidos.
 - Telas web de Dashboard, Inventário, Categorias, Movimentações, Fornecedores, Relatórios, Usuários e Configurações.
 
+## Melhorias futuras
+
+O StockFlow possui um roadmap documentado para orientar sua evolução. Entre as melhorias propostas estão inventário físico, pedidos de compra e recebimento, leitura de código de barras, múltiplos depósitos, alertas de reposição, gestão de custos, controle de lotes e validade, auditoria e análises avançadas.
+
+Esses itens são **melhorias planejadas**, não uma descrição de funcionalidades já implementadas.
+
+📄 **[Consulte o documento de Melhorias Futuras e Roadmap](docs/MELHORIAS_FUTURAS_PT-BR.pdf)**
+
 ## Tecnologias
 
 | Camada | Tecnologia |
