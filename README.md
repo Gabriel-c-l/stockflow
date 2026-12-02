@@ -26,7 +26,7 @@ StockFlow has a documented roadmap for future development. Proposed enhancements
 
 These items are **planned improvements**, not a description of features currently implemented.
 
-📄 **[Read the Future Improvements & Product Roadmap](docs/FUTURE_IMPROVEMENTS_EN.pdf)**
+📄 **[Read the Future Improvements & Product Roadmap](docs/StockFlow_Future_Improvements_EN.pdf)**
 
 ## Technology stack
 
